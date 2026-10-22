@@ -1,0 +1,103 @@
+<!--
+web-angular template (modular-forge/claude-harness). When applying it to a project:
+- Replace everything between <angle brackets> and delete what does not apply.
+- Anything that only concerns part of the code goes to .claude/rules/ (with `paths`), not here.
+- Target: under 200 lines. HTML comments like this one are not sent to Claude.
+-->
+
+# <Project name>
+
+<One or two sentences: what this project is, who it is for and where it is published.>
+
+## Ground rules
+
+- Talk to the user in Spanish. Everything written to the repository is in English: code,
+  identifiers, comments, docs, `.claude/` files, OpenSpec proposals and specs, and commit messages
+  (Conventional Commits, same style as `git log`). Text shown to the site's visitors: <language>.
+- Never push, merge, rebase, tag or rewrite history: the user does that. Commit only when asked.
+- Visibility: <public | private>. If public, everything committed is public: no secrets, tokens,
+  personal data, internal hostnames or IPs, or personal absolute paths in code, docs or commits.
+- Never invent APIs, versions or options. Check the installed version (`package.json`) and the
+  docs (Angular CLI MCP, `angular-developer` skill) first.
+- Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
+  you did not create, or touching anything outside this repository.
+
+## Stack
+
+| Layer      | Technology                                               |
+| ---------- | -------------------------------------------------------- |
+| Framework  | Angular <version> (standalone, signals, zoneless)        |
+| Rendering  | <static prerender / client-side / SSR>                   |
+| Styles     | SCSS, design tokens in <`src/styles.scss`>               |
+| Unit tests | Vitest through `ng test` (`@angular/build:unit-test`)    |
+| Node / npm | Node from `.nvmrc`; npm pinned in `packageManager`       |
+| CI/deploy  | <for example: reusable workflow, deploy on push to main> |
+
+## Commands
+
+```bash
+npm start              # dev server, localhost only (never add --host)
+npm run check          # format:check + lint + lint:styles + deps:validate + knip (pre-push hook)
+npm run test:ci        # unit tests with coverage thresholds
+npm run build          # production build
+npm run format         # fix formatting
+npx ng test --include <path/to/file.spec.ts> --watch=false   # one spec file
+npx ng generate <schematic> <name>                           # components, services…
+```
+
+## Definition of done
+
+A task is finished only when you have run these and they pass. Quote the real result in your
+summary:
+
+1. `npm run check`
+2. `npm run test:ci`
+3. `npm run build`
+
+After every edit a hook formats the file with Prettier and lints it (ESLint for
+`src/**/*.{ts,html}`, Stylelint for `src/**/*.scss`). Fix what it reports before moving on.
+Never disable rules, add `eslint-disable` / `stylelint-disable` comments, lower coverage
+thresholds or skip tests without asking.
+
+## Dependencies (supply chain)
+
+- Ask before adding any package; prefer what Angular already provides.
+- Never install a version published less than 7 days ago. Pin exact versions for new tooling.
+- `.npmrc` has `strict-allow-scripts=true`. If `npm ci` or `npm install` fails with
+  `ESTRICTALLOWSCRIPTS`, stop and tell the user; never approve install scripts yourself.
+- Never run `npm audit fix --force`, never use `@latest` in commands or config.
+
+## Workflow
+
+- New features, behaviour changes and multi-file refactors go through OpenSpec:
+  `/opsx:explore` (optional) → `/opsx:propose <change>` → the user reviews → `/opsx:apply` →
+  `/opsx:archive`. Small fixes can skip it.
+- Work on a branch, never on `main`. One logical change per commit.
+- Before the final summary, read your own diff (`git diff`) for debug code, TODOs and unrelated
+  changes.
+
+## Project structure
+
+<Short tree of `src/` and what goes where, for example:>
+
+```
+src/app/
+├── <feature>/   # one folder per feature: component, template, styles, spec
+├── shared/      # used by more than one feature
+└── core/        # app-wide services and models
+```
+
+## Agents
+
+| Agent           | Use it for                                                             |
+| --------------- | ---------------------------------------------------------------------- |
+| `angular-dev`   | Components, templates, services, routing, signals, data files          |
+| `ux-ui`         | Layout, SCSS, design tokens, responsive and visual checks in a browser |
+| `testing`       | Unit tests and coverage gaps; can write the spec first                 |
+| `code-reviewer` | Read-only review of the current changes before commit, push or PR      |
+| `docs`          | README, CLAUDE.md, `.claude/` files, TSDoc, session logs               |
+
+## Project specifics
+
+<What Claude must know that is not obvious from the code: domain terms, where content lives,
+URLs that must not change, external links, deployment constraints.>

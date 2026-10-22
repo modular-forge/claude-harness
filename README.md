@@ -1,0 +1,127 @@
+# claude-harness
+
+Claude Code harness templates for the `modular-forge` projects: instructions (`CLAUDE.md`),
+path-scoped rules, subagents, skills, a lint hook, permissions, MCP servers and a gitleaks hook.
+Each project **copies** a template when it starts and adapts it in its own repository; this
+repository only keeps the generic base.
+
+One branch (`main`). Each template is a folder under `templates/`.
+
+Everything in this repository and in the projects is written in English. Claude talks to the user
+in Spanish.
+
+## Templates
+
+| Template      | For                                              | Version |
+| ------------- | ------------------------------------------------ | ------- |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.0.0   |
+
+## What `web-angular` contains
+
+| Path                                  | What it is                                                                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLAUDE.md`                           | Project instructions skeleton. Everything between `<angle brackets>` is filled in per project                                                          |
+| `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials), hook and official plugins |
+| `.claude/hooks/lint.mjs`              | After every edit: Prettier on the file, then ESLint (`src/**/*.{ts,html}`) or Stylelint (`src/**/*.scss`). Failures are shown to Claude                |
+| `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`                                                            |
+| `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                              |
+| `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                    |
+| `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                              |
+| `.claude/skills/session-context-log/` | Session logs in `docs/context/` (generalised from Dianto)                                                                                              |
+| `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
+| `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
+
+The subagents are generic: they read the project specifics from `CLAUDE.md`, which subagents load
+at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`.
+
+`Bash(...)` permission rules are repeated as `PowerShell(...)`: on Windows Claude Code may use
+either tool, and the rules of one do not cover the other. **Deny rules are not a security
+boundary** (the Claude Code docs say so: `git -C . push` does not match `Bash(git push*)`); what
+really protects the repository are the Husky hooks and the PR review.
+
+## Apply a template to a project
+
+Requirements on the PC: Git for Windows, the project's Node version, `gitleaks` on the `PATH` and,
+for plugins and OpenSpec, Claude Code and `openspec`.
+
+```powershell
+cd C:\Git\<project>
+git switch -c chore/claude-harness
+
+# 1. Dry run: shows what would be copied and what already exists, writes nothing
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\<project> -DryRun
+
+# 2. Apply
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\<project>
+```
+
+The script:
+
+- stops if the harness or the project has uncommitted changes, or if the project is on `main`;
+- copies only files that do not exist (never overwrites) and lists the ones that were already
+  there;
+- writes `.claude/template.json` with the template name and the harness commit;
+- appends, if missing, `.claude/settings.local.json` and `CLAUDE.local.md` to `.gitignore`, and
+  `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and OpenSpec write those
+  files in their own format);
+- lists what is left to do by hand.
+
+Then, by hand:
+
+1. In the knip configuration, `"ignoreFiles": [".claude/hooks/*.mjs"]` (knip also scans dot
+   folders and would report the hook as an unused file).
+2. Fill in `CLAUDE.md` and review `.claude/rules/`.
+3. Official plugins at project scope (already listed in `enabledPlugins`; this downloads them):
+   ```powershell
+   claude plugin install typescript-lsp@claude-plugins-official --scope project
+   claude plugin install security-guidance@claude-plugins-official --scope project
+   claude plugin install pr-review-toolkit@claude-plugins-official --scope project
+   claude plugin install frontend-design@claude-plugins-official --scope project
+   ```
+4. `openspec init --tools claude`.
+5. `npm run check`, review `git status` and `git diff`, commit and open the PR.
+6. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
+
+## Bring template improvements into a project
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\<project>
+```
+
+It lists the commits that touch the template since the one recorded in `.claude/template.json` and
+saves the diff to `%TEMP%`. In the project, on a branch, ask Claude Code to apply it with
+adaptations (the script prints the request). After reviewing, `-Mark` records the new commit in
+`template.json`.
+
+## Improve a template
+
+If something improved in a project is useful to every project, commit it here on its own, note it
+in `CHANGELOG.md` and bring it to the other projects with `template-changes.ps1`. Project-specific
+content (domain, structure, decisions) stays in that project.
+
+## Maintenance
+
+- **Dependabot does not watch this.** The versions in `.mcp.json` and the vendored skills are
+  reviewed by hand (proposal: once a month). Rule: never `@latest`, never a version published less
+  than 7 days ago.
+- **Native Windows only:** MCP servers start with `cmd /c npx …`. On Linux or macOS, drop `cmd` and
+  `/c`.
+- **Claude Code cloud sessions** do not load the plugins enabled in the project's `settings.json`.
+- **Plugins:** every enabled plugin adds its skill and agent descriptions to the context of every
+  turn. Occasional ones (`claude-security`, `claude-code-setup`, `hookify`) are installed at user
+  scope and enabled only when needed.
+- **Scripts are ASCII only:** Windows PowerShell 5.1 reads `.ps1` files without a BOM as ANSI.
+
+## Provenance and licences
+
+| Piece                        | Source                                                                                                                                                         | Licence                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
+| `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
+| `skills/session-context-log` | Own (generalised from Dianto)                                                                                                                                  | —                                                           |
+| `hooks/lint.mjs`             | Own (derived from Dianto's `scripts/claude-lint-hook.mjs`)                                                                                                     | —                                                           |
+| Agents                       | Own (structure of Dianto's agents, which started from `davila7/claude-code-templates`)                                                                         | —                                                           |
+
+To update a vendored skill: pick the latest upstream commit that is at least 7 days old, copy the
+folder unchanged, review the diff (it is text Claude will follow: look for odd instructions, new
+URLs, install commands) and update this table and `CHANGELOG.md`.
