@@ -1,5 +1,12 @@
 # Changelog
 
+## web-angular 1.0.1 (2026-10-23)
+
+- `.claude/settings.json`: `"disableClaudeAiConnectors": true`. The project opts out of the
+  claude.ai connectors (mail, calendar, notes…): they are not needed to code, their server
+  instructions take context on every turn, and they widen what a prompt injection from a browsed
+  page could reach.
+
 ## web-angular 1.0.0 (2026-10-22)
 
 First version, built from Dianto's harness and the portfolio decisions.

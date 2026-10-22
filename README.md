@@ -14,7 +14,7 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.0.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.0.1   |
 
 ## What `web-angular` contains
 
@@ -106,6 +106,11 @@ content (domain, structure, decisions) stays in that project.
   than 7 days ago.
 - **Native Windows only:** MCP servers start with `cmd /c npx …`. On Linux or macOS, drop `cmd` and
   `/c`.
+- **claude.ai connectors are off in projects** (`"disableClaudeAiConnectors": true` in
+  `.claude/settings.json`). Connectors added to the claude.ai account (mail, calendar, notes…) would
+  otherwise load in every coding session: their server instructions take context on every turn, and
+  a page opened with Playwright or Chrome DevTools could try to steer Claude towards them. A project
+  that needs one adds it explicitly as an MCP server.
 - **Claude Code cloud sessions** do not load the plugins enabled in the project's `settings.json`.
 - **Plugins:** every enabled plugin adds its skill and agent descriptions to the context of every
   turn. Occasional ones (`claude-security`, `claude-code-setup`, `hookify`) are installed at user
