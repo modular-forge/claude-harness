@@ -14,7 +14,7 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.0.1   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.1.0   |
 
 ## What `web-angular` contains
 
@@ -27,9 +27,16 @@ in Spanish.
 | `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                              |
 | `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                    |
 | `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                              |
-| `.claude/skills/session-context-log/` | Session logs in `docs/context/` (generalised from Dianto)                                                                                              |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
+
+The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
+[anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
+the journal between sessions) and OpenSpec holds the decisions (requirements, proposals, designs
+and tasks). Work is classified as trivial, normal or risky, and only trivial work skips OpenSpec.
+`settings.json` enables the `anvil@anvil-hq` plugin, whose session hook prints the project's
+briefing, and allows the anvil commands Claude may run without asking: reading, moving an item to
+doing or blocked and checking steps. Creating or closing items and skipping steps still ask.
 
 The subagents are generic: they read the project specifics from `CLAUDE.md`, which subagents load
 at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`.
@@ -42,7 +49,7 @@ really protects the repository are the Husky hooks and the PR review.
 ## Apply a template to a project
 
 Requirements on the PC: Git for Windows, the project's Node version, `gitleaks` on the `PATH` and,
-for plugins and OpenSpec, Claude Code and `openspec`.
+for plugins, OpenSpec and the workflow, Claude Code, `openspec` and `anvil`.
 
 ```powershell
 cd C:\Git\<project>
@@ -79,8 +86,15 @@ Then, by hand:
    claude plugin install frontend-design@claude-plugins-official --scope project
    ```
 4. `openspec init --tools claude`.
-5. `npm run check`, review `git status` and `git diff`, commit and open the PR.
-6. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
+5. anvil, so the session briefing finds the project (the first two only if this PC does not have
+   the plugin yet):
+   ```powershell
+   claude plugin marketplace add modular-forge/anvil-hq
+   claude plugin install anvil@anvil-hq
+   anvil project link
+   ```
+6. `npm run check`, review `git status` and `git diff`, commit and open the PR.
+7. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
 
 ## Bring template improvements into a project
 
@@ -123,7 +137,6 @@ content (domain, structure, decisions) stays in that project.
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
-| `skills/session-context-log` | Own (generalised from Dianto)                                                                                                                                  | —                                                           |
 | `hooks/lint.mjs`             | Own (derived from Dianto's `scripts/claude-lint-hook.mjs`)                                                                                                     | —                                                           |
 | Agents                       | Own (structure of Dianto's agents, which started from `davila7/claude-code-templates`)                                                                         | —                                                           |
 

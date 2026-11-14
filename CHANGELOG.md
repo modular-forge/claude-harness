@@ -1,5 +1,23 @@
 # Changelog
 
+## web-angular 1.1.0 (2026-11-14)
+
+Forge flow: anvil tracks the work, OpenSpec holds the decisions.
+
+- `CLAUDE.md`: the Workflow section describes the lifecycle of a request (focus, explore,
+  classify, track, implement, close with proof, end of session) and replaces "small fixes can
+  skip OpenSpec" with three levels (trivial, normal, risky) decided with the resumption test:
+  could the work be picked up again with only the request and the `git diff`?
+- `.claude/settings.json`: the `anvil@anvil-hq` plugin is enabled and its marketplace declared.
+  Allowed without asking: the read-only anvil commands, moving an item to doing or blocked and
+  checking steps. Creating or closing items, skipping steps and journal notes still ask.
+- Removed the `session-context-log` skill: the anvil journal, written by `/anvil:wrap-up`, carries
+  the continuity between sessions, and decisions go to OpenSpec. In a project that already has
+  the skill, delete `.claude/skills/session-context-log/`; existing logs in `docs/context/` stay.
+- `docs` agent: no longer writes session logs.
+- `apply-template.ps1`: the manual steps include installing the anvil plugin and running
+  `anvil project link`.
+
 ## web-angular 1.0.1 (2026-10-23)
 
 - `.claude/settings.json`: `"disableClaudeAiConnectors": true`. The project opts out of the
