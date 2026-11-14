@@ -69,9 +69,43 @@ thresholds or skip tests without asking.
 
 ## Workflow
 
-- New features, behaviour changes and multi-file refactors go through OpenSpec:
-  `/opsx:explore` (optional) → `/opsx:propose <change>` → the user reviews → `/opsx:apply` →
-  `/opsx:archive`. Small fixes can skip it.
+Forge flow: anvil tracks the work, OpenSpec holds the decisions.
+
+- **anvil** (`anvil` CLI, `anvil@anvil-hq` plugin) only tracks: priority, status, blockers and
+  the journal that carries one session into the next. The session starts with its briefing.
+- **OpenSpec** holds what the project decided: current requirements and business rules
+  (`openspec/specs/`), why a change is made (`proposal.md`), technical decisions (`design.md`)
+  and implementation tasks (`tasks.md`). A decision made in a session is written there; the
+  journal only mentions it.
+
+Every request goes through these steps:
+
+1. **Focus.** Tie the request to an anvil item. If it is not trivial and has no item, say it is
+   off-priority and offer to note it in the inbox and go back to the focus, unless the user
+   decides to switch.
+2. **Explore** read-only and resolve doubts before changing anything (`/opsx:explore` if needed).
+3. **Classify** with the resumption test: could the work be picked up again with only the
+   request and the `git diff`?
+
+   | Level   | Examples                                                 | Process                                                                                                                                             |
+   | ------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Trivial | Typo, style, dependency bump with no change of behaviour | Implement directly, no OpenSpec change. If it alters what the visitor sees, update the spec                                                         |
+   | Normal  | A bounded feature                                        | `/opsx:propose` (proposal, delta, tasks; `design.md` only for a technical decision) → the user reviews → `/opsx:apply` test first → `/opsx:archive` |
+   | Risky   | Exposed to the Internet, authentication, data            | Normal plus `/opsx:explore`, `design.md`, a full review, `/opsx:verify` and the `code-reviewer` agent                                               |
+
+4. **Track.** The item goes to doing and names the OpenSpec change. One item per change: its
+   steps are the phases only, the tasks stay in `tasks.md`.
+5. **Implement** task by task. Check each step when it is completed; if something blocks, set
+   the item to blocked with the reason.
+6. **Close with proof:** the definition-of-done commands, the PR and the change archived. The
+   item goes to done only when the user confirms the merge.
+7. **End of session:** the user runs `/anvil:wrap-up`, which checks the items against what was
+   done and writes the journal note.
+
+Without asking you may move an item to doing or blocked and check steps. Always ask before
+creating an item, closing one (done or cancelled) or skipping a step. Change items only with the
+`anvil` CLI, never by editing its files.
+
 - Work on a branch, never on `main`. One logical change per commit.
 - Before the final summary, read your own diff (`git diff`) for debug code, TODOs and unrelated
   changes.
@@ -95,7 +129,7 @@ src/app/
 | `ux-ui`         | Layout, SCSS, design tokens, responsive and visual checks in a browser |
 | `testing`       | Unit tests and coverage gaps; can write the spec first                 |
 | `code-reviewer` | Read-only review of the current changes before commit, push or PR      |
-| `docs`          | README, CLAUDE.md, `.claude/` files, TSDoc, session logs               |
+| `docs`          | README, CLAUDE.md, `.claude/` files, TSDoc                             |
 
 ## Project specifics
 

@@ -10,7 +10,7 @@
   - Writes .claude/template.json with the template name and the harness commit it came from
     (template-changes.ps1 uses it later to show what changed).
   - Appends missing lines to .gitignore and .prettierignore (never removes or rewrites lines).
-  - Lists the steps that must be done by hand (knip, plugins, OpenSpec).
+  - Lists the steps that must be done by hand (knip, plugins, OpenSpec, anvil).
   ASCII only: Windows PowerShell 5.1 reads .ps1 files without a BOM as ANSI.
 
 .EXAMPLE
@@ -147,6 +147,8 @@ foreach ($tool in @('prettier', 'eslint', 'stylelint')) {
 $todo.Add('Fill in CLAUDE.md (everything between <angle brackets>) and review .claude/rules/.')
 $todo.Add('Official plugins at project scope: claude plugin install <name>@claude-plugins-official --scope project (typescript-lsp, security-guidance, pr-review-toolkit, frontend-design).')
 $todo.Add('OpenSpec: openspec init --tools claude (in the project root).')
+$todo.Add('anvil plugin, if this PC does not have it yet: claude plugin marketplace add modular-forge/anvil-hq, then claude plugin install anvil@anvil-hq.')
+$todo.Add('anvil: run anvil project link in the project root, so the session briefing finds the project. Without it the anvil part of the workflow in CLAUDE.md does nothing.')
 $todo.Add('Review the result with git status and git diff before committing.')
 
 Write-Host 'Manual steps:' -ForegroundColor Cyan
