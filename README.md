@@ -14,7 +14,7 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.1.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.2.0   |
 
 ## What `web-angular` contains
 
@@ -27,6 +27,7 @@ in Spanish.
 | `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                              |
 | `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                    |
 | `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                              |
+| `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")            |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
 
@@ -118,6 +119,13 @@ content (domain, structure, decisions) stays in that project.
 - **Dependabot does not watch this.** The versions in `.mcp.json` and the vendored skills are
   reviewed by hand (proposal: once a month). Rule: never `@latest`, never a version published less
   than 7 days ago.
+- **Modern Web Guidance** is two pieces: the vendored `SKILL.md` and the npm CLI it runs with
+  `npx` (the guides ship inside the npm package). Upstream writes `@latest` in `SKILL.md`; here it
+  is replaced with the pinned version, which must match the `npx -y modern-web-guidance@<version>`
+  rules in `settings.json`. Copy `SKILL.md` from the npm package of that same version, so its
+  `--skill-version` matches the CLI. Its telemetry (it sends every search query to Google) is off
+  through `"env": { "DISABLE_TELEMETRY": "1" }` in `settings.json`. The Google plugin is not used:
+  it only adds auto-updates.
 - **Native Windows only:** MCP servers start with `cmd /c npx …`. On Linux or macOS, drop `cmd` and
   `/c`.
 - **claude.ai connectors are off in projects** (`"disableClaudeAiConnectors": true` in
@@ -137,6 +145,7 @@ content (domain, structure, decisions) stays in that project.
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
+| `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.1 (2026-11-16), `SKILL.md` only, `@latest` replaced with `@1.0.1` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
 | `hooks/lint.mjs`             | Own (derived from Dianto's `scripts/claude-lint-hook.mjs`)                                                                                                     | —                                                           |
 | Agents                       | Own (structure of Dianto's agents, which started from `davila7/claude-code-templates`)                                                                         | —                                                           |
 
