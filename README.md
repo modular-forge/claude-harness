@@ -14,7 +14,7 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.2.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.3.0   |
 
 ## What `web-angular` contains
 
@@ -30,6 +30,7 @@ in Spanish.
 | `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")            |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
+| `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                       |
 
 The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
 [anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
@@ -46,6 +47,24 @@ at startup. Adapting the template to a project is mostly a matter of filling in 
 either tool, and the rules of one do not cover the other. **Deny rules are not a security
 boundary** (the Claude Code docs say so: `git -C . push` does not match `Bash(git push*)`); what
 really protects the repository are the Husky hooks and the PR review.
+
+Commits and review ("Commits and review" in `CLAUDE.md`): Claude finishes a task, runs the
+definition of done and the `code-reviewer` agent, and stops; the user reviews the diff locally and
+Claude commits only after their OK. Messages are Conventional Commits with the type's emoji in
+front (`✨ feat(scope): …`) and a `Refs: <item>` trailer that links the commit to its anvil item.
+When the user says the cycle is fine, Claude checks the commit subjects, pushes the branch
+(`git push -u origin HEAD`, allowed), opens the PR (allowed) and asks to merge it with
+`gh pr merge <n> --merge`: that permission prompt is the user's final approval. Merges are merge
+commits, so the task commits stay in `main` and `git log --first-parent main` shows one line per
+change. Any other push and every merge ask; force pushes, pushes to `main` and `--admin`,
+`--squash` or `--rebase` merges are denied, and the `pre-push` hook refuses pushes to `main` even
+when they come from the user's own terminal (private repositories on GitHub Free have no branch
+protection).
+
+The emoji in front breaks the Conventional Commits spec (the message must start with the type):
+standard tools such as `commitlint`, `release-please` or `semantic-release` do not recognise these
+commits. If a project automates its changelog or versions, it needs their gitmoji variants or a
+custom parser.
 
 ## Apply a template to a project
 
@@ -94,8 +113,13 @@ Then, by hand:
    claude plugin install anvil@anvil-hq
    anvil project link
    ```
-6. `npm run check`, review `git status` and `git diff`, commit and open the PR.
-7. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
+6. GitHub repository settings: merge commits only, the merge commit takes the PR title and
+   description, and the branch is deleted after the merge:
+   ```powershell
+   gh api -X PATCH repos/<owner>/<repo> -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY -F delete_branch_on_merge=true
+   ```
+7. `npm run check`, review `git status` and `git diff`, commit and open the PR.
+8. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
 
 ## Bring template improvements into a project
 

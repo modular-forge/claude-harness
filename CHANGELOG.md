@@ -1,5 +1,23 @@
 # Changelog
 
+## web-angular 1.3.0 (2026-11-24)
+
+Commits, local review and merge.
+
+- `CLAUDE.md`: new "Commits and review" section. Review loop per task: definition of done, own
+  diff, `code-reviewer` agent, then stop; the user reviews locally and Claude commits only after
+  their OK. Commit messages are Conventional Commits with the type's emoji in front (one fixed
+  emoji per type) and a `Refs: <item>` trailer. When the user says the cycle is fine, Claude
+  checks the commit subjects, pushes the branch, opens the PR and asks to merge it with a merge
+  commit; that prompt is the user's final approval.
+- `.claude/settings.json`: `git push -u origin HEAD`, `gh pr create` and `gh pr view` allowed;
+  any other push and `gh pr merge` ask; force pushes, pushes to `main` and `--admin`, `--squash`
+  or `--rebase` merges denied. Push and merge were denied before.
+- `.husky/pre-push`: refuses pushes to `main`, then runs `npm run check` (`CLAUDE.md` already said
+  the check ran there, but the hook was not in the template).
+- README: the repository settings for merge commits only, with the PR title and description as
+  the merge message and branches deleted after the merge.
+
 ## web-angular 1.2.0 (2026-11-24)
 
 Modern Web Guidance: agents look up modern HTML/CSS/JS patterns instead of writing outdated ones.
