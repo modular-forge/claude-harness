@@ -1,5 +1,20 @@
 # Changelog
 
+## web-angular 1.3.0 (2026-11-24)
+
+Commits, local review and merge.
+
+- `CLAUDE.md`: new "Commits and review" section. Review loop per task: definition of done, own
+  diff, `code-reviewer` agent, then stop; the user reviews locally and Claude commits only after
+  their OK. Commit messages are Conventional Commits with the type's emoji in front (one fixed
+  emoji per type) and a `Refs: <item>` trailer. PR titles use the same format; the user merges
+  with a merge commit. The ground rule "commit only when asked" becomes "commit only after the
+  user approves the change".
+- `.husky/pre-push`: `npm run check` before every push (`CLAUDE.md` already said the check ran
+  there, but the hook was not in the template).
+- README: the repository settings for merge commits only, with the PR title and description as
+  the merge message and branches deleted after the merge.
+
 ## web-angular 1.2.0 (2026-11-24)
 
 Modern Web Guidance: agents look up modern HTML/CSS/JS patterns instead of writing outdated ones.
