@@ -30,7 +30,7 @@ in Spanish.
 | `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")            |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
-| `.husky/pre-push`                     | `npm run check` before anything leaves the machine; cancels the push if it fails                                                                       |
+| `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                       |
 
 The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
 [anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
@@ -52,8 +52,14 @@ Commits and review ("Commits and review" in `CLAUDE.md`): Claude finishes a task
 definition of done and the `code-reviewer` agent, and stops; the user reviews the diff locally and
 Claude commits only after their OK. Messages are Conventional Commits with the type's emoji in
 front (`✨ feat(scope): …`) and a `Refs: <item>` trailer that links the commit to its anvil item.
-The user pushes, Claude opens the PR and the user merges it with a merge commit, so the task
-commits stay in `main` and `git log --first-parent main` shows one line per change.
+When the user says the cycle is fine, Claude checks the commit subjects, pushes the branch
+(`git push -u origin HEAD`, allowed), opens the PR (allowed) and asks to merge it with
+`gh pr merge <n> --merge`: that permission prompt is the user's final approval. Merges are merge
+commits, so the task commits stay in `main` and `git log --first-parent main` shows one line per
+change. Any other push and every merge ask; force pushes, pushes to `main` and `--admin`,
+`--squash` or `--rebase` merges are denied, and the `pre-push` hook refuses pushes to `main` even
+when they come from the user's own terminal (private repositories on GitHub Free have no branch
+protection).
 
 The emoji in front breaks the Conventional Commits spec (the message must start with the type):
 standard tools such as `commitlint`, `release-please` or `semantic-release` do not recognise these

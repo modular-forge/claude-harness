@@ -14,8 +14,8 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 - Talk to the user in Spanish. Everything written to the repository is in English: code,
   identifiers, comments, docs, `.claude/` files, OpenSpec proposals and specs, and commit messages
   (Conventional Commits, same style as `git log`). Text shown to the site's visitors: <language>.
-- Never push, merge, rebase, tag or rewrite history: the user does that. Commit only after the
-  user approves the change (see "Commits and review").
+- Commit, push and merge only as "Commits and review" describes, each after the user's OK. Never
+  force-push, push to `main`, rebase, tag or rewrite history.
 - Visibility: <public | private>. If public, everything committed is public: no secrets, tokens,
   personal data, internal hostnames or IPs, or personal absolute paths in code, docs or commits.
 - Never invent APIs, versions or options. Check the installed version (`package.json`) and the
@@ -152,10 +152,17 @@ Refs: <ITEM-ID>
 A breaking change adds `!` after the type or scope and a `BREAKING CHANGE:` footer. Use the
 Unicode emoji, never `:shortcodes:`.
 
-Pull request: when all tasks are committed the user pushes the branch; then, when asked, open it
-with `gh pr create`. Title in the same format as a commit (it becomes the merge commit message).
-Body: the anvil item, the OpenSpec change, a short summary and the definition-of-done results.
-The user merges with a merge commit.
+Pull request and merge, once the user says the cycle is fine:
+
+1. Check every commit subject on the branch against the format above
+   (`git log main..HEAD --format=%s`) and fix any before going on.
+2. `git push -u origin HEAD` (the `pre-push` hook blocks `main` and runs `npm run check`).
+3. `gh pr create`: title in the commit format (it becomes the merge commit message); body with
+   the anvil item, the OpenSpec change, a short summary and the definition-of-done results.
+4. Ask to merge with `gh pr merge <number> --merge`. The permission prompt is the user's final
+   approval; never use `--admin`, `--squash` or `--rebase`.
+5. After the merge: `git switch main && git pull`, and propose closing the item with the PR as
+   evidence.
 
 ## Project structure
 
