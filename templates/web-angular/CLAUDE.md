@@ -19,6 +19,9 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
   personal data, internal hostnames or IPs, or personal absolute paths in code, docs or commits.
 - Never invent APIs, versions or options. Check the installed version (`package.json`) and the
   docs (Angular CLI MCP, `angular-developer` skill) first.
+- Browser support: this project's Baseline target is <Baseline Widely available>. Before writing
+  HTML, CSS or client-side JS, look the pattern up with the `modern-web-guidance` skill and apply
+  its fallbacks for anything outside the target.
 - Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
   you did not create, or touching anything outside this repository.
 

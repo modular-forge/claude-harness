@@ -1,5 +1,18 @@
 # Changelog
 
+## web-angular 1.2.0 (2026-11-24)
+
+Modern Web Guidance: agents look up modern HTML/CSS/JS patterns instead of writing outdated ones.
+
+- `.claude/skills/modern-web-guidance/`: Chrome's skill, vendored from the npm package 1.0.1, with
+  `@latest` replaced by `@1.0.1` so the CLI it runs through `npx` (and the guides inside it) stays
+  pinned.
+- `.claude/settings.json`: `DISABLE_TELEMETRY=1` (the CLI otherwise sends every search query to
+  Google), and `npx -y modern-web-guidance@1.0.1 search|retrieve` allowed without asking, for Bash
+  and PowerShell. `legacy-scan` still asks.
+- `CLAUDE.md`: a ground rule declares the project's Baseline target (default: Baseline Widely
+  available) and asks to consult the skill before writing HTML, CSS or client-side JS.
+
 ## web-angular 1.1.0 (2026-11-14)
 
 Forge flow: anvil tracks the work, OpenSpec holds the decisions.
