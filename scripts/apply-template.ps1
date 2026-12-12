@@ -62,6 +62,7 @@ $settings = @{
     Tools = @('prettier')
     Steps = @(
       'Fill in package.json (name, description, bin, repository) and choose a licence with the user: LICENSE file and "license" in package.json. The template fixes none.',
+      'In an existing project, delete the starter files you do not need (bin/tool.ts, src/cli.ts, test/cli.test.ts): the template is meant for new tools.',
       'npm install, so package-lock.json is created with the pinned dev dependencies (install scripts stay off through .npmrc), then npm run hooks to activate .githooks.',
       'Official plugins at project scope: claude plugin install <name>@claude-plugins-official --scope project (typescript-lsp, security-guidance, pr-review-toolkit).'
     )

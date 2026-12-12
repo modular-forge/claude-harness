@@ -37,13 +37,14 @@ git clone, internal use).>
 
 ## Stack
 
-| Layer    | Technology                                                                       |
-| -------- | -------------------------------------------------------------------------------- |
-| Runtime  | Node.js <24> or later (`engines` in `package.json`), ES modules                  |
-| Language | TypeScript run directly by Node (type stripping): no build step, no output files |
-| Deps     | None at runtime. Dev only: `typescript`, `@types/node`, `prettier` (pinned)      |
-| Tests    | `node:test` and `node:assert/strict`                                             |
-| CI       | GitHub Actions: `npm run check` on Linux and Windows, gitleaks, actionlint       |
+| Layer    | Technology                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime  | Node.js <24> or later (`engines` in `package.json`), ES modules                                                                               |
+| Language | TypeScript run directly by Node (type stripping): no build step, no output files                                                              |
+| Deps     | None at runtime. Dev only: `typescript`, `@types/node`, `prettier` (pinned)                                                                   |
+| Tests    | `node:test` and `node:assert/strict`                                                                                                          |
+| CI       | GitHub Actions: `npm run check` on Linux and Windows, gitleaks, actionlint                                                                    |
+| Install  | From the repository (`git clone`, `npm link`): Node does not strip types inside `node_modules`, so publishing to npm needs a build step first |
 
 ## Commands
 

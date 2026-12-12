@@ -1,0 +1,26 @@
+{
+  "name": "<tool-name>",
+  "version": "0.1.0",
+  "description": "<One sentence: what the tool does.>",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "<tool-name>": "bin/tool.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "hooks": "git config core.hooksPath .githooks",
+    "check": "npm run format:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,32 @@
+# Weekly update proposals for the actions and the dev dependencies. Every entry waits 7 days
+# before proposing a newly published version (security updates do not wait), and major versions
+# are done by hand.
+#
+# Not covered: the gitleaks and actionlint binaries in .github/workflows/ci.yml are pinned by
+# version and SHA-256 and updated by hand, both values together, to a release at least 7 days old.
+version: 2
+updates:
+  # The actions, pinned by full commit SHA with the tag in a comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  # typescript, @types/node (its major follows the oldest supported Node) and prettier.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      dev:
+        patterns: ['*']
