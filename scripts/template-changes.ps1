@@ -11,9 +11,9 @@
   ASCII only: Windows PowerShell 5.1 reads .ps1 files without a BOM as ANSI.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\portfolio
+  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\<project>
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\portfolio -Mark
+  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\<project> -Mark
 #>
 [CmdletBinding()]
 param(

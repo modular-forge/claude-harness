@@ -39,12 +39,14 @@ Read every changed file in full, not only the diff hunks, and the specs that cov
 - **Correctness:** does it do what the task or OpenSpec proposal says? Edge cases, empty and
   error states, prerender/SSR safety (no browser APIs while rendering).
 - **Project conventions:** `.claude/rules/` (signals, `inject()`, control flow, naming,
-  tokens in styles, test style). Consistency with neighbouring code.
+  tokens in styles, test style), and the folder boundaries in `.claude/rules/structure/`.
+  Consistency with neighbouring code.
 - **Accessibility:** semantic elements, labels, alt text, focus, contrast, keyboard use. Use the
   `accessibility` skill for anything non-trivial.
-- **Security:** the repository may be public. No secrets, tokens, personal data, internal
-  hostnames or IPs, or personal paths. No `[innerHTML]` with untrusted data, no
-  `bypassSecurityTrust*`, external links with `rel="noopener noreferrer"`, only `https://`.
+- **Security:** `.claude/rules/security/` for every changed file it covers. The repository may
+  be public: no secrets, tokens, personal data, internal hostnames or IPs, or personal paths. No
+  `[innerHTML]` with untrusted data, no `bypassSecurityTrust*`, external links with
+  `rel="noopener noreferrer"`, only `https://`.
 - **Dependencies:** any change to `package.json` or `package-lock.json` is a finding to confirm
   with the user (7-day rule, install scripts, pinned versions).
 - **Performance:** images with dimensions, lazy routes, `@defer` for heavy below-the-fold

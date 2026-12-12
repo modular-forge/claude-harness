@@ -58,7 +58,7 @@ Forge flow: anvil tracks the work, OpenSpec holds the decisions.
 
 ## web-angular 1.0.0 (2026-10-22)
 
-First version, built from Dianto's harness and the portfolio decisions.
+First version, built from Dianto's harness and the decisions of an earlier web project.
 
 - Starter `CLAUDE.md` (under 200 lines, with placeholders to fill in). Everything written to the
   repository is in English; Claude talks to the user in Spanish.

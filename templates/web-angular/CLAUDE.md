@@ -25,6 +25,10 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
   its fallbacks for anything outside the target.
 - Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
   you did not create, or touching anything outside this repository.
+- Never open `src/environments/` or `src/app/app.config*.ts` (settings deny it). If a change
+  needs them, say what to change and let the user do it.
+- Dependencies: never a version under 7 days old, never `@latest`; on `ESTRICTALLOWSCRIPTS`, stop
+  and tell the user. The rest is in `.claude/rules/security/dependencies.md`.
 
 ## Stack
 
@@ -62,14 +66,6 @@ After every edit a hook formats the file with Prettier and lints it (ESLint for
 `src/**/*.{ts,html}`, Stylelint for `src/**/*.scss`). Fix what it reports before moving on.
 Never disable rules, add `eslint-disable` / `stylelint-disable` comments, lower coverage
 thresholds or skip tests without asking.
-
-## Dependencies (supply chain)
-
-- Ask before adding any package; prefer what Angular already provides.
-- Never install a version published less than 7 days ago. Pin exact versions for new tooling.
-- `.npmrc` has `strict-allow-scripts=true`. If `npm ci` or `npm install` fails with
-  `ESTRICTALLOWSCRIPTS`, stop and tell the user; never approve install scripts yourself.
-- Never run `npm audit fix --force`, never use `@latest` in commands or config.
 
 ## Workflow
 
@@ -174,7 +170,7 @@ Pull request and merge, once the user says the cycle is fine:
 
 ## Project structure
 
-<Short tree of `src/` and what goes where, for example:>
+What may import what: `.claude/rules/structure/app.md`. <Short tree of `src/`, for example:>
 
 ```
 src/app/
