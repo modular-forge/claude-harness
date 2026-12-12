@@ -14,7 +14,7 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.3.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.0   |
 
 ## What `web-angular` contains
 
