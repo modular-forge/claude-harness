@@ -233,6 +233,14 @@ content (domain, structure, decisions) stays in that project.
   scope and enabled only when needed.
 - **Scripts are ASCII only:** Windows PowerShell 5.1 reads `.ps1` files without a BOM as ANSI.
 
+## Licence
+
+claude-harness is under the [PolyForm Shield License 1.0.0](LICENSE): anyone may use it, also at
+work and to build their own projects with its templates, but not to offer a product that competes
+with it. It is source-available, not open source in the OSI sense. The vendored pieces below keep
+their own licences. Outside contributions need a contributor licence agreement, so ask in an issue
+before opening a pull request.
+
 ## Provenance and licences
 
 | Piece                        | Source                                                                                                                                                         | Licence                                                     |
