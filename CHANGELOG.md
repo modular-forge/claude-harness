@@ -1,5 +1,40 @@
 # Changelog
 
+## web-angular 1.4.0 (2026-12-12)
+
+Agents per task, a small level, model and effort by purpose, and rules per folder.
+
+- `CLAUDE.md`: a fourth level, **Small**, between Trivial and Normal, decided with objective
+  signals (one agent's area, about three files, no new route, public API, data model, dependency
+  or business rule). Small work skips OpenSpec: a one-paragraph plan, the user's OK and one agent.
+  Claude states the level and the signal that decided it.
+- `openspec/config.yaml` (new; `openspec init` keeps it): every task ends with its agent
+  (`→ angular-dev`), taken from the Agents table so a project's own agents count, names its files
+  and may raise model or effort (`(effort: high)`). Each `## N.` group is a batch of tasks that
+  share no files. During `/opsx:apply` the main session orchestrates: it launches the agents of a
+  group at once in the same working tree (worktrees start from `main`, so they are not used), runs
+  the definition of done and the review once per group, and commits each task on its own.
+- Agents: `model` and `effort` by purpose. `code-reviewer` moves to `opus` at `high`;
+  implementers stay on `sonnet` at `medium`; `docs` on `haiku` at `low`. Agents a project adds
+  follow the same rule (`docs` applies it). Implementers run only checks scoped to their files;
+  the main session runs `check`, `test:ci` and `build`.
+- `.claude/rules/security/` (dependencies, public assets, server code, CI) and
+  `.claude/rules/structure/app.md` (folder boundaries of `src/app/`, adapted per project). The
+  supply chain section of `CLAUDE.md` moves to `security/dependencies.md`, leaving its essentials
+  in the ground rules.
+- `.claude/settings.json`: Claude may not read or edit `src/environments/` or
+  `src/app/app.config*.ts`; it tells the user what to change there.
+- Adjustments from the first project on 1.3.0:
+  - Deny rules: pushes with `+`, `:main` or `refs/heads/main`, and `gh pr merge` with
+    `--admin`, `--squash`, `--rebase`, `-s` or `-r` anywhere in the command.
+  - `CLAUDE.md`: the ground rule on commit messages points to "Commits and review" (it
+    contradicted the emoji format); `/opsx:archive` runs on the branch before the PR, so specs
+    change in the same PR; Modern Web Guidance guides are retrieved one at a time; tasks Vitest
+    cannot exercise are verified in a browser and recorded in the PR.
+  - `apply-template.ps1` ignores `.playwright-mcp/` and `.impeccable/` in `.gitignore` and
+    `.prettierignore`; `template-changes.ps1` explains `git apply -p` and `--include`.
+  - README: `/opsx:verify` needs a profile other than `core`.
+
 ## web-angular 1.3.0 (2026-11-24)
 
 Commits, local review and merge.
@@ -58,7 +93,7 @@ Forge flow: anvil tracks the work, OpenSpec holds the decisions.
 
 ## web-angular 1.0.0 (2026-10-22)
 
-First version, built from Dianto's harness and the portfolio decisions.
+First version, built from the harness and decisions of earlier projects.
 
 - Starter `CLAUDE.md` (under 200 lines, with placeholders to fill in). Everything written to the
   repository is in English; Claude talks to the user in Spanish.
@@ -67,7 +102,7 @@ First version, built from Dianto's harness and the portfolio decisions.
   alias (`sonnet`, `haiku`), no pinned model IDs.
 - `PostToolUse` hook (`.claude/hooks/lint.mjs`): Prettier plus ESLint or Stylelint on the edited
   file.
-- Permissions: Dianto's deny list, extended and repeated for PowerShell; reading `.env` files and
+- Permissions: an earlier project's deny list, extended and repeated for PowerShell; reading `.env` files and
   the user's credentials is denied.
 - Pinned MCP servers: `ng mcp`, `@playwright/mcp@0.0.83`, `chrome-devtools-mcp@1.10.1`.
 - Skills: `angular-developer` (angular/skills `d34ef97`), `accessibility`

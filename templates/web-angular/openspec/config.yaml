@@ -1,0 +1,63 @@
+schema: spec-driven
+
+# web-angular template (modular-forge/claude-harness). `openspec init` keeps this file.
+# Constraints an agent cannot infer from the code; CLAUDE.md and .claude/rules/ hold the rest.
+context: |
+  Write every artifact (proposal, specs, design, tasks) in English, even when the user writes in Spanish.
+  <Visibility: if the repository is public, no secrets, personal data, internal hostnames or IPs.>
+  <Runtime: for example, a static prerendered Angular app with no server or backend.>
+
+rules:
+  tasks:
+    - >-
+      End every task with the agent that carries it out, as `→ agent-name`, taken from the Agents
+      table in CLAUDE.md (the project may have added its own agents). Name the files the task
+      creates or changes. Example:
+      `- [ ] 2.1 Add src/app/projects/projects.data.ts; verify with its spec → angular-dev`.
+    - >-
+      The agent's own model and effort fit most tasks. Raise them only when a task needs it, after
+      the agent: `→ angular-dev (effort: high)` for tricky logic, security-sensitive code or a
+      failed earlier attempt; `(model: opus)` for a task whose purpose is analysis or finding
+      bugs. Never lower an analysis agent below `opus`.
+    - >-
+      Test first where Vitest can exercise the change. A task it cannot exercise (CSS only, for
+      example) is verified in a real browser instead, with emulated colour scheme and reduced
+      motion where they matter, and the result is recorded in the PR.
+    - >-
+      One agent per task. Split work that needs two, for example the failing spec first
+      (→ testing), then the code that makes it pass (→ angular-dev).
+    - >-
+      Each `## N.` group is a batch whose tasks run at the same time, so tasks in one group never
+      share a file and never need another's result: a task that depends on another goes in a
+      later group. At most one task per group uses the dev server or a browser, or runs
+      project-wide commands such as `npm run test:ci`. Tasks that must run in order go in
+      consecutive groups of one task.
+    - >-
+      Review is not a task: the review loop in CLAUDE.md runs code-reviewer after each group.
+
+operations:
+  apply:
+    guidance:
+      - >-
+        You orchestrate; you do not implement. Hand each task to the agent it names with the
+        Agent tool: give it the change name, the task number and text, and tell it to read the
+        change's proposal, design and tasks. If a task names no agent, or an agent this session
+        does not have, stop and ask the user.
+      - >-
+        If a task gives `(model: …)` or `(effort: …)` after its agent, pass them as the Agent
+        tool's `model` and `effort` parameters; otherwise leave both out so the agent's own
+        frontmatter applies.
+      - >-
+        Work group by group. Launch the agents of every pending task in the group at once, with
+        several Agent calls in one message, and wait for all of them before you go on. They share
+        the branch's working tree (no worktree isolation: a worktree starts from main, not from
+        this branch). If two tasks in a group touch the same file, run them one after the other.
+      - >-
+        Agents do not edit tasks.md, run the definition of done or commit. When an agent returns,
+        read its summary and its files in the diff; mark the task done only if it is fully
+        implemented and its checks passed. Otherwise send it back to the same agent with what is
+        missing, or ask the user.
+      - >-
+        When the group is done, run the definition of done once and follow the review loop in
+        CLAUDE.md ("Commits and review") for the whole group. After the user's OK, commit each
+        task on its own, staging only its files.

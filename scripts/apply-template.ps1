@@ -14,7 +14,7 @@
   ASCII only: Windows PowerShell 5.1 reads .ps1 files without a BOM as ANSI.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\portfolio -DryRun
+  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\<project> -DryRun
 #>
 [CmdletBinding()]
 param(
@@ -117,7 +117,9 @@ function Add-Lines([string] $file, [string[]] $lines, [string] $comment) {
 
 $ignoreNotes = @(
   (Add-Lines '.gitignore' @('.claude/settings.local.json', 'CLAUDE.local.md') 'Claude Code: personal settings and instructions'),
-  (Add-Lines '.prettierignore' @('.claude/', '.mcp.json', 'openspec/') 'Claude Code and OpenSpec: files their own tools write')
+  (Add-Lines '.gitignore' @('.playwright-mcp/', '.impeccable/') 'Output of browser and design tools (machine paths, screenshots)'),
+  (Add-Lines '.prettierignore' @('.claude/', '.mcp.json', 'openspec/') 'Claude Code and OpenSpec: files their own tools write'),
+  (Add-Lines '.prettierignore' @('.playwright-mcp/', '.impeccable/') 'Output of browser and design tools')
 )
 
 # --- Report ------------------------------------------------------------------------------------

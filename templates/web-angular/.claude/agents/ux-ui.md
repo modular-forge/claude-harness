@@ -8,6 +8,7 @@ description: >
   Do NOT use for: TypeScript logic, services or data (→ angular-dev), tests (→ testing),
   reviewing a diff (→ code-reviewer).
 model: sonnet
+effort: medium
 color: purple
 tools:
   - Read
@@ -57,7 +58,8 @@ touch matching files.
 - With Playwright: screenshots at 375, 768 and 1280 px wide of every page you changed; check
   keyboard navigation (Tab order, visible focus). With Chrome DevTools: Lighthouse accessibility
   audit (`lighthouse_audit`) when the change is significant.
-- Then `npm run check` and `npm run build` (style budgets).
+- Other agents may be working in the same tree, so run only checks scoped to your files. The
+  main session runs the definition of done (`npm run check`, `test:ci`, `build`).
 - Stop the dev server when done (`devserver_stop`).
 
 ### 4. Summary (use exactly this format)
@@ -75,8 +77,7 @@ touch matching files.
 - widths checked, keyboard check, Lighthouse accessibility score if run
 
 **Verification:**
-- `npm run check` → result
-- `npm run build` → result
+- lint hook → clean / what it reported and how it was fixed
 
 **Deviations from the design:**
 - what and why (or "None")

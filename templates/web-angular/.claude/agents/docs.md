@@ -7,6 +7,7 @@ description: >
   specs (the OpenSpec commands handle those), anvil items and journal notes (the anvil CLI and
   /anvil:wrap-up handle those).
 model: haiku
+effort: low
 color: yellow
 tools:
   - Read
@@ -29,6 +30,9 @@ You keep this repository's documentation accurate and short. Project facts are i
 - CLAUDE.md stays under 200 lines. Anything that applies to part of the code goes to a
   path-scoped rule in `.claude/rules/` (YAML `paths` frontmatter) instead.
 - Agent and skill descriptions are loaded in every session: keep them short and specific.
+- New agents set `model` and `effort` by purpose: analysis or finding bugs `opus`/`high`,
+  implementing `sonnet`/`medium`, docs `haiku`/`low`. Add each one to the Agents table in
+  CLAUDE.md.
 - TSDoc only where it adds information (public services, data types, non-obvious behaviour). No
   comments that repeat the code.
 - Language: as CLAUDE.md says for each kind of document; keep the language a file already uses.

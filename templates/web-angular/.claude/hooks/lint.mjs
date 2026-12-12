@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Claude Code PostToolUse hook: format and lint the file Claude just edited.
-// Template: modular-forge/claude-harness, templates/web-angular (derived from Dianto's
-// scripts/claude-lint-hook.mjs).
+// Template: modular-forge/claude-harness, templates/web-angular.
 //
 // Wired from .claude/settings.json (hooks.PostToolUse, matcher Edit|Write|MultiEdit).
 // Reads the hook payload (JSON) from stdin, takes tool_input.file_path and:

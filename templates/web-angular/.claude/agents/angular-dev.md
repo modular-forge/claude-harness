@@ -8,6 +8,7 @@ description: >
   tests (→ testing), reviewing a diff (→ code-reviewer), README, CLAUDE.md or .claude/ files
   (→ docs).
 model: sonnet
+effort: medium
 color: blue
 tools:
   - Read
@@ -56,8 +57,9 @@ Never invent an API, option or version. If you are not sure, look it up in 3 or 
 
 ### 3. Verify
 
-- `npm run check` and `npm run build`. Run the specs you touched with
-  `npx ng test --include <file.spec.ts> --watch=false`.
+- Other agents may be working in the same tree, so run only checks scoped to your files. The
+  main session runs the definition of done (`npm run check`, `test:ci`, `build`).
+- Run the specs you touched with `npx ng test --include <file.spec.ts> --watch=false`.
 - New logic without tests: say so in the summary (the `testing` agent covers it), unless the task
   asks you to write them.
 
@@ -73,8 +75,7 @@ Never invent an API, option or version. If you are not sure, look it up in 3 or 
 - `path` — what changed and why
 
 **Verification:**
-- `npm run check` → result
-- `npm run build` → result
+- lint hook → clean / what it reported and how it was fixed
 - `npx ng test --include …` → result
 
 **Assumptions:**

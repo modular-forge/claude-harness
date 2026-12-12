@@ -11,9 +11,9 @@
   ASCII only: Windows PowerShell 5.1 reads .ps1 files without a BOM as ANSI.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\portfolio
+  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\<project>
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\portfolio -Mark
+  powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\template-changes.ps1 -Project C:\Git\<project> -Mark
 #>
 [CmdletBinding()]
 param(
@@ -83,6 +83,8 @@ Write-Host ''
 Write-Host 'In Claude Code, inside the project and on a new branch, ask for something like:'
 Write-Host "  Apply to this project the template changes in $output."
 Write-Host "  Paths in the diff start with $templatePath/ and map to the project root."
+Write-Host "  (With git apply: -p$(($templatePath -split '/').Count + 1) strips that prefix, and --include"
+Write-Host '  matches the paths after stripping.)'
 Write-Host '  Adapt each change to what this project has already customised and do not touch'
 Write-Host '  project-specific content; if a change conflicts with a project decision, ask me.'
 Write-Host ''

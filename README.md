@@ -14,34 +14,47 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.3.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.0   |
 
 ## What `web-angular` contains
 
-| Path                                  | What it is                                                                                                                                             |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CLAUDE.md`                           | Project instructions skeleton. Everything between `<angle brackets>` is filled in per project                                                          |
-| `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials), hook and official plugins |
-| `.claude/hooks/lint.mjs`              | After every edit: Prettier on the file, then ESLint (`src/**/*.{ts,html}`) or Stylelint (`src/**/*.scss`). Failures are shown to Claude                |
-| `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`                                                            |
-| `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                              |
-| `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                    |
-| `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                              |
-| `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")            |
-| `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
-| `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
-| `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                       |
+| Path                                  | What it is                                                                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLAUDE.md`                           | Project instructions skeleton. Everything between `<angle brackets>` is filled in per project                                                                                                                      |
+| `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials, opening `src/environments/` and `app.config*.ts`), hook and official plugins           |
+| `.claude/hooks/lint.mjs`              | After every edit: Prettier on the file, then ESLint (`src/**/*.{ts,html}`) or Stylelint (`src/**/*.scss`). Failures are shown to Claude                                                                            |
+| `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`; `security/` (dependencies, public assets, server, CI) and `structure/app.md` (folder boundaries, adapted per project) |
+| `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                                                                                          |
+| `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                                                                                |
+| `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                                                                                          |
+| `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")                                                                       |
+| `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                                                                                           |
+| `openspec/config.yaml`                | OpenSpec config: shared context, each task names its agent, `/opsx:apply` delegates tasks to their agents (`openspec init` keeps it)                                                                               |
+| `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                                                                                 |
+| `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                                                                                   |
 
 The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
 [anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
 the journal between sessions) and OpenSpec holds the decisions (requirements, proposals, designs
-and tasks). Work is classified as trivial, normal or risky, and only trivial work skips OpenSpec.
+and tasks). Work is classified as trivial, small, normal or risky with objective signals (one
+agent's area, about three files, no new route, API, data model, dependency or business rule for
+small); trivial and small work skip OpenSpec.
 `settings.json` enables the `anvil@anvil-hq` plugin, whose session hook prints the project's
 briefing, and allows the anvil commands Claude may run without asking: reading, moving an item to
 doing or blocked and checking steps. Creating or closing items and skipping steps still ask.
 
 The subagents are generic: they read the project specifics from `CLAUDE.md`, which subagents load
-at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`.
+at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`. In
+normal and risky work every OpenSpec task ends with the agent that carries it out
+(`→ angular-dev`), chosen from the Agents table in `CLAUDE.md`, so agents a project adds count too;
+during `/opsx:apply` the main session hands each task to its agent and reviews the result. Each
+`## N.` group in `tasks.md` is a batch of tasks that share no files: their agents run in parallel
+in the same working tree (worktrees start from `main`, so they are not used), run only checks
+scoped to their files, and the main session runs the definition of done and the review once per
+group. Each agent sets `model` and `effort` by purpose (analysis or finding bugs on `opus` at
+`high`, implementers on `sonnet` at `medium`, docs on `haiku` at `low`), and a task can raise them
+with `(model: …)` or `(effort: …)` after its agent; the main session's model and effort are left
+to the user (`/model`, `/effort`).
 
 `Bash(...)` permission rules are repeated as `PowerShell(...)`: on Windows Claude Code may use
 either tool, and the rules of one do not cover the other. **Deny rules are not a security
@@ -90,7 +103,8 @@ The script:
 - writes `.claude/template.json` with the template name and the harness commit;
 - appends, if missing, `.claude/settings.local.json` and `CLAUDE.local.md` to `.gitignore`, and
   `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and OpenSpec write those
-  files in their own format);
+  files in their own format), plus `.playwright-mcp/` and `.impeccable/` to both (output of browser
+  and design tools, which would break `format:check`);
 - lists what is left to do by hand.
 
 Then, by hand:
@@ -105,7 +119,9 @@ Then, by hand:
    claude plugin install pr-review-toolkit@claude-plugins-official --scope project
    claude plugin install frontend-design@claude-plugins-official --scope project
    ```
-4. `openspec init --tools claude`.
+4. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its
+   `context`. Risky work uses `/opsx:verify`, which the default `core` profile does not install:
+   once per PC, `openspec config profile` (add `verify`), then `openspec update` in the project.
 5. anvil, so the session briefing finds the project (the first two only if this PC does not have
    the plugin yet):
    ```powershell
@@ -170,8 +186,8 @@ content (domain, structure, decisions) stays in that project.
 | `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
 | `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.1 (2026-11-16), `SKILL.md` only, `@latest` replaced with `@1.0.1` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
-| `hooks/lint.mjs`             | Own (derived from Dianto's `scripts/claude-lint-hook.mjs`)                                                                                                     | —                                                           |
-| Agents                       | Own (structure of Dianto's agents, which started from `davila7/claude-code-templates`)                                                                         | —                                                           |
+| `hooks/lint.mjs`             | Own (derived from an earlier project's lint hook)                                                                                                              | —                                                           |
+| Agents                       | Own (structure started from `davila7/claude-code-templates`)                                                                                                   | —                                                           |
 
 To update a vendored skill: pick the latest upstream commit that is at least 7 days old, copy the
 folder unchanged, review the diff (it is text Claude will follow: look for odd instructions, new

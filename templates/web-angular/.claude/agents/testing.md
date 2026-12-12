@@ -7,6 +7,7 @@ description: >
   Do NOT use for: production code (→ angular-dev), styles (→ ux-ui), reviewing a diff
   (→ code-reviewer).
 model: sonnet
+effort: medium
 color: green
 tools:
   - Read
@@ -47,8 +48,9 @@ are the reference for TestBed patterns.
 
 ### 3. Verify
 
-- `npx ng test --include <file.spec.ts> --watch=false` while working, then `npm run test:ci`.
-  Coverage thresholds in `angular.json` must still pass.
+- `npx ng test --include <file.spec.ts> --watch=false` for the specs you touched. Other agents
+  may be working in the same tree: run `npm run test:ci` only for coverage work, which the plan
+  gives a group of its own. Coverage thresholds in `angular.json` must still pass.
 
 ### 4. Summary (use exactly this format)
 
@@ -59,7 +61,8 @@ are the reference for TestBed patterns.
 - `path` — cases covered
 
 **Result:**
-- `npm run test:ci` → passed/failed, number of tests, coverage (statements/branches/functions/lines)
+- `npx ng test --include …` → passed/failed, number of tests
+- `npm run test:ci` (coverage work only) → coverage (statements/branches/functions/lines)
 
 **Gaps left on purpose:**
 - what is not covered and why
