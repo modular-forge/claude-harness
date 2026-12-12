@@ -1,5 +1,11 @@
 # Changelog
 
+## web-angular 1.4.1 (2026-12-12)
+
+- `.claude/settings.json`: Claude may read `src/app/app.config*.ts` again, so it can see the
+  app's providers; editing it asks the user first (it was denied in 1.4.0). `src/environments/`
+  stays denied for reading and editing.
+
 ## web-angular 1.4.0 (2026-12-12)
 
 Agents per task, a small level, model and effort by purpose, and rules per folder.

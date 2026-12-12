@@ -20,7 +20,7 @@ Where code goes and what may import what. The tree is in CLAUDE.md, "Project str
 - **`core/`**: app-wide singletons (services `providedIn: 'root'`, interceptors, guards, models
   of the domain). No components that belong to one page.
 - **App shell** (`app.ts`, `app.routes.ts`, layout): wires features together and stays thin;
-  feature routes load lazily from their own folder. `app.config*.ts` is off limits (CLAUDE.md).
+  feature routes load lazily from their own folder. Editing `app.config*.ts` asks the user.
 - Data that the site shows (projects, texts, links) lives in typed data files inside the feature
   that owns it, not in templates.
 - Before creating a folder that is not in this list, stop and ask; the structure is a decision

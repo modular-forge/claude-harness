@@ -14,14 +14,14 @@ in Spanish.
 
 | Template      | For                                              | Version |
 | ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.0   |
+| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.1   |
 
 ## What `web-angular` contains
 
 | Path                                  | What it is                                                                                                                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CLAUDE.md`                           | Project instructions skeleton. Everything between `<angle brackets>` is filled in per project                                                                                                                      |
-| `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials, opening `src/environments/` and `app.config*.ts`), hook and official plugins           |
+| `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials, opening `src/environments/`; editing `app.config*.ts` asks), hook and official plugins |
 | `.claude/hooks/lint.mjs`              | After every edit: Prettier on the file, then ESLint (`src/**/*.{ts,html}`) or Stylelint (`src/**/*.scss`). Failures are shown to Claude                                                                            |
 | `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`; `security/` (dependencies, public assets, server, CI) and `structure/app.md` (folder boundaries, adapted per project) |
 | `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                                                                                          |
