@@ -1,5 +1,29 @@
 # Changelog
 
+## web-angular 1.6.0 and node-tooling 1.1.0 (2026-12-12)
+
+The rest of the OpenSpec flow (option A), in the base layer, so both templates get it.
+
+- `openspec/config.yaml`:
+  - `rules.proposal`: the proposal opens with the user's request word for word and adds no
+    requirement or justification the user did not give (ask instead), states what is out of
+    scope and justifies every new dependency.
+  - `rules.specs`: observable behaviour with its error cases, one intention per change, and a
+    changed requirement touches only itself, its scenarios and its task.
+  - `rules.tasks`: vertical steps of about 50 lines and 3 files; one failing test per requested
+    rule and none it does not need; risky tasks in a group of their own so the review goes
+    deeper; a change that alters the structure updates `docs/architecture.md` in its last group.
+    The rules no longer name web-angular's agent or test runner.
+  - `apply`: agents do only their task, never change a test or loosen a check to pass, and stop
+    on a decision the proposal and design do not make; the session stops after two failed
+    attempts at a task.
+- `docs/architecture.md`: new skeleton with fixed sections (overview, structure, data flow,
+  external services, decisions), copied only if the project has none.
+- `.claude/rules/workflow.md` points to `docs/architecture.md`.
+- In a project already on the template, merge the new `rules` and `guidance` entries into its
+  own `openspec/config.yaml` by hand (the apply script never overwrites it).
+- The harness itself is now under the PolyForm Shield License 1.0.0.
+
 ## node-tooling 1.0.0 (2026-12-12)
 
 First version: dependency-free Node/TypeScript tools that Node runs from their sources (type
