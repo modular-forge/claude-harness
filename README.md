@@ -183,8 +183,8 @@ content (domain, structure, decisions) stays in that project.
 | `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
 | `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.1 (2026-11-16), `SKILL.md` only, `@latest` replaced with `@1.0.1` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
-| `hooks/lint.mjs`             | Own (derived from Dianto's `scripts/claude-lint-hook.mjs`)                                                                                                     | —                                                           |
-| Agents                       | Own (structure of Dianto's agents, which started from `davila7/claude-code-templates`)                                                                         | —                                                           |
+| `hooks/lint.mjs`             | Own (derived from an earlier project's lint hook)                                                                                                              | —                                                           |
+| Agents                       | Own (structure started from `davila7/claude-code-templates`)                                                                                                   | —                                                           |
 
 To update a vendored skill: pick the latest upstream commit that is at least 7 days old, copy the
 folder unchanged, review the diff (it is text Claude will follow: look for odd instructions, new
