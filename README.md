@@ -13,9 +13,10 @@ in Spanish.
 
 ## Templates
 
-| Template      | For                                              | Version |
-| ------------- | ------------------------------------------------ | ------- |
-| `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.1   |
+| Template       | For                                                                 | Version |
+| -------------- | ------------------------------------------------------------------- | ------- |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.5.0   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.0.0   |
 
 ## Base layer (`templates/base/`)
 
@@ -96,6 +97,28 @@ standard tools such as `commitlint`, `release-please` or `semantic-release` do n
 commits. If a project automates its changelog or versions, it needs their gitmoji variants or a
 custom parser.
 
+## What `node-tooling` contains
+
+On top of the base layer. For command-line tools and libraries that Node runs straight from their
+TypeScript sources, with no runtime dependencies. Unlike Angular, no generator creates the
+project, so the template brings its base too.
+
+| Path                                                                  | What it is                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`                                                           | Project instructions skeleton: no runtime dependencies, exactly three pinned dev dependencies (`typescript`, `@types/node`, `prettier`), stack, commands, definition of done, agents                                             |
+| `.claude/settings.json`                                               | The same common permissions as `web-angular`, the tool's own commands allowed, `--no-verify` denied, format hook and official plugins                                                                                            |
+| `.claude/hooks/format.ts`                                             | After every edit: Prettier on the file. TypeScript run by Node; type errors are left to `npm run typecheck`                                                                                                                      |
+| `.claude/rules/`                                                      | `typescript.md` (erasable syntax, `.ts` imports, `unknown` and validators), `tests.md` (`node:test`), `security/processes-and-files.md` (no shell, paths inside the working folder, no secrets in output) and `structure/app.md` |
+| `.claude/agents/`                                                     | `node-dev`, `testing`, `code-reviewer` (read-only) and `docs`                                                                                                                                                                    |
+| `package.json`, `tsconfig.json`, `.npmrc`                             | Scripts (`check` = format, types, tests), `engines`, the three dev dependencies; strict `tsconfig` with `erasableSyntaxOnly`; `ignore-scripts`, `save-exact`, `engine-strict`                                                    |
+| `.prettierrc.json`, `.prettierignore`, `.gitignore`, `.gitattributes` | Formatting, ignores and LF line endings                                                                                                                                                                                          |
+| `.githooks/`                                                          | `pre-commit` (gitleaks) and `pre-push` (refuses `main`, runs `npm run check`), activated with `npm run hooks`                                                                                                                    |
+| `.github/`                                                            | CI (`npm run check` on Linux and Windows, Node 24 and 26; gitleaks; actionlint), actions pinned by SHA and binaries by SHA-256; Dependabot with a 7-day cooldown                                                                 |
+| `bin/tool.ts`, `src/cli.ts`, `test/cli.test.ts`                       | A minimal CLI with its tests, so `npm run check` passes from the first commit                                                                                                                                                    |
+
+Node does not strip types from files inside `node_modules`, so these tools are installed from their
+repository (`git clone`, `npm link`); publishing one to npm needs a build step first.
+
 ## Apply a template to a project
 
 Requirements on the PC: Git for Windows, the project's Node version, `gitleaks` on the `PATH` and,
@@ -106,53 +129,65 @@ cd C:\Git\<project>
 git switch -c chore/claude-harness
 
 # 1. Dry run: shows what would be copied and what already exists, writes nothing
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\<project> -DryRun
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template <web-angular|node-tooling> -Target C:\Git\<project> -DryRun
 
 # 2. Apply
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template web-angular -Target C:\Git\<project>
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Git\claude-harness\scripts\apply-template.ps1 -Template <web-angular|node-tooling> -Target C:\Git\<project>
 ```
 
 The script:
 
 - stops if the harness or the project has uncommitted changes, or if the project is on `main`;
-- copies only files that do not exist (never overwrites) and lists the ones that were already
-  there;
+- copies the template's files, then the base layer's files the template does not have, only
+  where the project does not have them yet (never overwrites), and lists the ones that were
+  already there;
 - writes `.claude/template.json` with the template name and the harness commit;
 - appends, if missing, `.claude/settings.local.json` and `CLAUDE.local.md` to `.gitignore`, and
   `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and OpenSpec write those
-  files in their own format), plus `.playwright-mcp/` and `.impeccable/` to both (output of browser
-  and design tools, which would break `format:check`);
-- lists what is left to do by hand.
+  files in their own format), plus, for `web-angular`, `.playwright-mcp/` and `.impeccable/` to
+  both (output of browser and design tools, which would break `format:check`);
+- lists what is left to do by hand for that template.
 
-Then, by hand:
+Then, by hand. For `web-angular`:
 
-1. In the knip configuration, `"ignoreFiles": [".claude/hooks/*.mjs"]` (knip also scans dot
-   folders and would report the hook as an unused file).
-2. Fill in `CLAUDE.md` and review `.claude/rules/`.
-3. Official plugins at project scope (already listed in `enabledPlugins`; this downloads them):
+- In the knip configuration, `"ignoreFiles": [".claude/hooks/*.mjs"]` (knip also scans dot folders
+  and would report the hook as an unused file).
+- The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
+
+For `node-tooling`:
+
+- Fill in `package.json` (name, description, `bin`, repository) and **choose a licence with the
+  user**: the `LICENSE` file and `"license"` in `package.json`. The template fixes none.
+- In an existing project, delete the starter files it does not need (`bin/tool.ts`, `src/cli.ts`,
+  `test/cli.test.ts`).
+- `npm install` (creates `package-lock.json`; install scripts stay off), then `npm run hooks`.
+
+For both:
+
+1. Fill in `CLAUDE.md` and review `.claude/rules/`.
+2. Official plugins at project scope (already listed in `enabledPlugins`; this downloads them):
    ```powershell
    claude plugin install typescript-lsp@claude-plugins-official --scope project
    claude plugin install security-guidance@claude-plugins-official --scope project
    claude plugin install pr-review-toolkit@claude-plugins-official --scope project
-   claude plugin install frontend-design@claude-plugins-official --scope project
+   claude plugin install frontend-design@claude-plugins-official --scope project  # web-angular only
    ```
-4. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its
+3. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its
    `context`. Risky work uses `/opsx:verify`, which the default `core` profile does not install:
    once per PC, `openspec config profile` (add `verify`), then `openspec update` in the project.
-5. anvil, so the session briefing finds the project (the first two only if this PC does not have
+4. anvil, so the session briefing finds the project (the first two only if this PC does not have
    the plugin yet):
    ```powershell
    claude plugin marketplace add modular-forge/anvil-hq
    claude plugin install anvil@anvil-hq
    anvil project link
    ```
-6. GitHub repository settings: merge commits only, the merge commit takes the PR title and
+5. GitHub repository settings: merge commits only, the merge commit takes the PR title and
    description, and the branch is deleted after the merge:
    ```powershell
    gh api -X PATCH repos/<owner>/<repo> -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY -F delete_branch_on_merge=true
    ```
-7. `npm run check`, review `git status` and `git diff`, commit and open the PR.
-8. The first time Claude Code opens in the project, approve the MCP servers from `.mcp.json`.
+6. `npm run check`, review `git status` and `git diff`, commit and open the PR.
 
 ## Bring template improvements into a project
 
@@ -174,8 +209,9 @@ content (domain, structure, decisions) stays in that project.
 
 ## Maintenance
 
-- **Dependabot does not watch this.** The versions in `.mcp.json` and the vendored skills are
-  reviewed by hand (proposal: once a month). Rule: never `@latest`, never a version published less
+- **Dependabot does not watch this.** The versions in `.mcp.json`, the vendored skills, and in
+  `node-tooling` the dev dependencies in `package.json`, the action SHAs and the gitleaks and
+  actionlint binaries in `ci.yml` are reviewed by hand (proposal: once a month). Rule: never `@latest`, never a version published less
   than 7 days ago.
 - **Modern Web Guidance** is two pieces: the vendored `SKILL.md` and the npm CLI it runs with
   `npx` (the guides ship inside the npm package). Upstream writes `@latest` in `SKILL.md`; here it
@@ -205,6 +241,7 @@ content (domain, structure, decisions) stays in that project.
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
 | `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.1 (2026-11-16), `SKILL.md` only, `@latest` replaced with `@1.0.1` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
 | `hooks/lint.mjs`             | Own (derived from an earlier project's lint hook)                                                                                                              | —                                                           |
+| `node-tooling` base and CI   | Own (derived from an earlier dependency-free tool)                                                                                                             | —                                                           |
 | Agents                       | Own (structure started from `davila7/claude-code-templates`)                                                                                                   | —                                                           |
 
 To update a vendored skill: pick the latest upstream commit that is at least 7 days old, copy the
