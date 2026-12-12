@@ -11,6 +11,11 @@ every template shares.
 Everything in this repository and in the projects is written in English. Claude talks to the user
 in Spanish.
 
+> **Personal harness, provided as is.** It is shared as a reference, not maintained as a product:
+> it follows one person's preferences (Windows, Spanish conversation, the `anvil` tracker) and
+> changes when they do. There is no support, and issues or pull requests may go unanswered. To use
+> it, copy a template and adapt it in your own repository (see [Licence](#licence)).
+
 ## Templates
 
 | Template       | For                                                                 | Version |
