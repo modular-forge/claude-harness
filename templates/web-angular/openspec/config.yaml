@@ -20,6 +20,10 @@ rules:
       failed earlier attempt; `(model: opus)` for a task whose purpose is analysis or finding
       bugs. Never lower an analysis agent below `opus`.
     - >-
+      Test first where Vitest can exercise the change. A task it cannot exercise (CSS only, for
+      example) is verified in a real browser instead, with emulated colour scheme and reduced
+      motion where they matter, and the result is recorded in the PR.
+    - >-
       One agent per task. Split work that needs two, for example the failing spec first
       (→ testing), then the code that makes it pass (→ angular-dev).
     - >-

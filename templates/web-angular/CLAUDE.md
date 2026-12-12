@@ -13,7 +13,7 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 
 - Talk to the user in Spanish. Everything written to the repository is in English: code,
   identifiers, comments, docs, `.claude/` files, OpenSpec proposals and specs, and commit messages
-  (Conventional Commits, same style as `git log`). Text shown to the site's visitors: <language>.
+  (format in "Commits and review"). Text shown to the site's visitors: <language>.
 - Commit, push and merge only as "Commits and review" describes, each after the user's OK. Never
   force-push, push to `main`, rebase, tag or rewrite history.
 - Visibility: <public | private>. If public, everything committed is public: no secrets, tokens,
@@ -21,8 +21,8 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 - Never invent APIs, versions or options. Check the installed version (`package.json`) and the
   docs (Angular CLI MCP, `angular-developer` skill) first.
 - Browser support: this project's Baseline target is <Baseline Widely available>. Before writing
-  HTML, CSS or client-side JS, look the pattern up with the `modern-web-guidance` skill and apply
-  its fallbacks for anything outside the target.
+  HTML, CSS or client-side JS, look the pattern up with the `modern-web-guidance` skill, retrieving
+  one guide at a time, and apply its fallbacks for anything outside the target.
 - Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
   you did not create, or touching anything outside this repository.
 - Never open `src/environments/` or `src/app/app.config*.ts` (settings deny it). If a change
@@ -139,27 +139,27 @@ Errors shown while typing felt hostile; they now appear once the field loses foc
 Refs: <ITEM-ID>
 ```
 
-| Type       | Emoji | For                                  |
-| ---------- | ----- | ------------------------------------ |
-| `feat`     | ✨    | New feature                          |
-| `fix`      | 🐛    | Bug fix                              |
-| `docs`     | 📝    | Documentation only                   |
-| `style`    | 🎨    | Formatting, no logic change          |
-| `refactor` | ♻️    | Restructure, same behaviour          |
-| `perf`     | ⚡️    | Performance                          |
-| `test`     | ✅    | Tests                                |
-| `build`    | 📦️    | Build system, dependencies           |
-| `ci`       | 👷    | CI                                   |
-| `chore`    | 🔧    | Maintenance, configuration           |
-| `revert`   | ⏪️    | Revert a commit                      |
+| Type       | Emoji | For                         |
+| ---------- | ----- | --------------------------- |
+| `feat`     | ✨    | New feature                 |
+| `fix`      | 🐛    | Bug fix                     |
+| `docs`     | 📝    | Documentation only          |
+| `style`    | 🎨    | Formatting, no logic change |
+| `refactor` | ♻️    | Restructure, same behaviour |
+| `perf`     | ⚡️    | Performance                 |
+| `test`     | ✅    | Tests                       |
+| `build`    | 📦️    | Build system, dependencies  |
+| `ci`       | 👷    | CI                          |
+| `chore`    | 🔧    | Maintenance, configuration  |
+| `revert`   | ⏪️    | Revert a commit             |
 
 A breaking change adds `!` after the type or scope and a `BREAKING CHANGE:` footer. Use the
 Unicode emoji, never `:shortcodes:`.
 
 Pull request and merge, once the user says the cycle is fine:
 
-1. Check every commit subject on the branch against the format above
-   (`git log main..HEAD --format=%s`) and fix any before going on.
+1. Normal and Risky: `/opsx:archive` on the branch, so the specs change in the same PR. Check
+   every commit subject (`git log main..HEAD --format=%s`) against the format above.
 2. `git push -u origin HEAD` (the `pre-push` hook blocks `main` and runs `npm run check`).
 3. `gh pr create`: title in the commit format (it becomes the merge commit message); body with
    the anvil item, the OpenSpec change, a short summary and the definition-of-done results.

@@ -117,7 +117,9 @@ function Add-Lines([string] $file, [string[]] $lines, [string] $comment) {
 
 $ignoreNotes = @(
   (Add-Lines '.gitignore' @('.claude/settings.local.json', 'CLAUDE.local.md') 'Claude Code: personal settings and instructions'),
-  (Add-Lines '.prettierignore' @('.claude/', '.mcp.json', 'openspec/') 'Claude Code and OpenSpec: files their own tools write')
+  (Add-Lines '.gitignore' @('.playwright-mcp/', '.impeccable/') 'Output of browser and design tools (machine paths, screenshots)'),
+  (Add-Lines '.prettierignore' @('.claude/', '.mcp.json', 'openspec/') 'Claude Code and OpenSpec: files their own tools write'),
+  (Add-Lines '.prettierignore' @('.playwright-mcp/', '.impeccable/') 'Output of browser and design tools')
 )
 
 # --- Report ------------------------------------------------------------------------------------

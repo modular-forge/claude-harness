@@ -103,7 +103,8 @@ The script:
 - writes `.claude/template.json` with the template name and the harness commit;
 - appends, if missing, `.claude/settings.local.json` and `CLAUDE.local.md` to `.gitignore`, and
   `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and OpenSpec write those
-  files in their own format);
+  files in their own format), plus `.playwright-mcp/` and `.impeccable/` to both (output of browser
+  and design tools, which would break `format:check`);
 - lists what is left to do by hand.
 
 Then, by hand:
@@ -118,7 +119,9 @@ Then, by hand:
    claude plugin install pr-review-toolkit@claude-plugins-official --scope project
    claude plugin install frontend-design@claude-plugins-official --scope project
    ```
-4. `openspec init --tools claude`.
+4. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its
+   `context`. Risky work uses `/opsx:verify`, which the default `core` profile does not install:
+   once per PC, `openspec config profile` (add `verify`), then `openspec update` in the project.
 5. anvil, so the session briefing finds the project (the first two only if this PC does not have
    the plugin yet):
    ```powershell
