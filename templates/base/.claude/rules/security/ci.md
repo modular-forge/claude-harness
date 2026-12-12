@@ -15,5 +15,5 @@ Changing these files needs the user's OK first (CLAUDE.md, ground rules).
 - Secrets only through `secrets.*`, passed as environment variables to the step that needs them;
   never echoed, never written to files or artefacts, never in `run:` lines that interpolate
   `${{ }}` untrusted input (use an environment variable instead).
-- Install with `npm ci`, never `npm install`, and keep `strict-allow-scripts` in effect.
+- Install with `npm ci`, never `npm install`, and keep the install-script protection of `.npmrc`.
 - Deployment steps run only on `main` after the checks pass.

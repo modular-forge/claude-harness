@@ -1,5 +1,43 @@
 # Changelog
 
+## node-tooling 1.0.0 (2026-12-12)
+
+First version: dependency-free Node/TypeScript tools that Node runs from their sources (type
+stripping), on top of the base layer.
+
+- `CLAUDE.md` skeleton (95 lines): no runtime dependencies, exactly three pinned dev
+  dependencies (`typescript`, `@types/node`, `prettier`), never bypass the git hooks, stack,
+  commands, definition of done (`npm run check`), structure and agents.
+- Rules: `typescript.md` (erasable syntax only, `.ts` imports, ES modules, `unknown` and
+  validators, errors and exit codes), `tests.md` (`node:test`, the CLI as a child process,
+  temporary folders, no network or real home folder), `security/processes-and-files.md` (no
+  shell, paths kept inside the working folder, atomic writes, no secrets in output, local servers
+  on `127.0.0.1`) and `structure/app.md`.
+- Agents with model and effort by purpose: `node-dev` and `testing` (`sonnet`, `medium`),
+  `code-reviewer` (`opus`, `high`), `docs` (`haiku`, `low`).
+- `.claude/settings.json`: the common permissions of `web-angular`, the tool's commands allowed,
+  `--no-verify` denied; `.claude/hooks/format.ts` runs Prettier on every edited file.
+- Project base: `package.json`, strict `tsconfig.json`, `.npmrc` (`ignore-scripts`,
+  `save-exact`, `engine-strict`), Prettier, `.githooks/` (gitleaks before a commit; `main`
+  refused and `npm run check` before a push), CI on Linux and Windows with gitleaks and
+  actionlint, Dependabot, and a minimal CLI with three tests.
+- Tried on a new project: `apply-template.ps1`, `npm install`, `npm run check` (format, `tsc`,
+  tests), the format hook and both git hooks.
+
+## web-angular 1.5.0 (2026-12-12)
+
+Shared base layer, so every template keeps the same flow.
+
+- `templates/base/` holds what every template shares: `.claude/rules/workflow.md` and
+  `.claude/rules/commits.md` (the Workflow and "Commits and review" sections of `CLAUDE.md`, now
+  rules without `paths`, loaded at launch), `.claude/rules/security/dependencies.md` and `ci.md`,
+  and `openspec/config.yaml`, generalised so they name no template's agents or tools.
+- `CLAUDE.md` drops those two sections (199 to 98 lines) and points to the rules. In a project
+  already on the template, remove the two sections from `CLAUDE.md` when the new rules arrive.
+- `apply-template.ps1` copies the template, then the base files the template does not have; what
+  differs per template (ignore lines, tools of the edit hook, manual steps) lives in one table.
+  `template-changes.ps1` diffs the template and the base layer together.
+
 ## web-angular 1.4.1 (2026-12-12)
 
 - `.claude/settings.json`: Claude may read `src/app/app.config*.ts` again, so it can see the

@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Reads the project's .claude/template.json (template name and harness commit) and:
-  - lists the harness commits that touch that template since that commit;
+  - lists the harness commits that touch that template or the base layer (templates/base,
+    shared by every template) since that commit;
   - saves the diff to a temporary file, to hand to Claude Code inside the project.
   With -Mark, after the changes have been applied, records the current harness commit (and the
   date) in template.json so that next time only newer changes show up.
@@ -51,6 +52,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $exists) { Stop-WithError "commit $from is not in the harness (run git pull in $root)" }
 $to = (git -C $root rev-parse HEAD).Trim()
 $templatePath = "templates/$template"
+$basePath = 'templates/base'
 
 if ($Mark) {
   $applied = if ($info.PSObject.Properties.Name -contains 'applied') { [string] $info.applied } else { '' }
@@ -66,15 +68,15 @@ if ($from -eq $to) {
   exit 0
 }
 
-Write-Host "Harness commits touching $templatePath since $($from.Substring(0, 7)):"
-git -C $root log --oneline "$from..$to" -- $templatePath
+Write-Host "Harness commits touching $templatePath or $basePath since $($from.Substring(0, 7)):"
+git -C $root log --oneline "$from..$to" -- $templatePath $basePath
 Write-Host ''
 
 $output = Join-Path $env:TEMP "template-$template-$($from.Substring(0, 7))-$($to.Substring(0, 7)).diff"
-git -C $root diff --output="$output" "$from" "$to" -- $templatePath
+git -C $root diff --output="$output" "$from" "$to" -- $templatePath $basePath
 if ($LASTEXITCODE -ne 0) { Stop-WithError 'git diff failed' }
 if ((Get-Item -LiteralPath $output).Length -eq 0) {
-  Write-Host 'There are new harness commits, but none of them changes this template.'
+  Write-Host 'There are new harness commits, but none of them changes this template or the base layer.'
   exit 0
 }
 
@@ -82,8 +84,10 @@ Write-Host "Diff saved to: $output"
 Write-Host ''
 Write-Host 'In Claude Code, inside the project and on a new branch, ask for something like:'
 Write-Host "  Apply to this project the template changes in $output."
-Write-Host "  Paths in the diff start with $templatePath/ and map to the project root."
-Write-Host "  (With git apply: -p$(($templatePath -split '/').Count + 1) strips that prefix, and --include"
+Write-Host "  Paths in the diff start with $templatePath/ or $basePath/; both map to the project root,"
+Write-Host '  so a file moved from one to the other changes nothing in the project. When both have'
+Write-Host "  the same file, the one in $templatePath/ applies."
+Write-Host "  (With git apply: -p$(($templatePath -split '/').Count + 1) strips either prefix, and --include"
 Write-Host '  matches the paths after stripping.)'
 Write-Host '  Adapt each change to what this project has already customised and do not touch'
 Write-Host '  project-specific content; if a change conflicts with a project decision, ask me.'

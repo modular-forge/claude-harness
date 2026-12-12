@@ -13,9 +13,9 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 
 - Talk to the user in Spanish. Everything written to the repository is in English: code,
   identifiers, comments, docs, `.claude/` files, OpenSpec proposals and specs, and commit messages
-  (format in "Commits and review"). Text shown to the site's visitors: <language>.
-- Commit, push and merge only as "Commits and review" describes, each after the user's OK. Never
-  force-push, push to `main`, rebase, tag or rewrite history.
+  (format in `.claude/rules/commits.md`). Text shown to the site's visitors: <language>.
+- Work as `.claude/rules/workflow.md` and `.claude/rules/commits.md` describe: commit, push and
+  merge each after the user's OK. Never force-push, push to `main`, rebase, tag or rewrite history.
 - Visibility: <public | private>. If public, everything committed is public: no secrets, tokens,
   personal data, internal hostnames or IPs, or personal absolute paths in code, docs or commits.
 - Never invent APIs, versions or options. Check the installed version (`package.json`) and the
@@ -66,107 +66,6 @@ After every edit a hook formats the file with Prettier and lints it (ESLint for
 `src/**/*.{ts,html}`, Stylelint for `src/**/*.scss`). Fix what it reports before moving on.
 Never disable rules, add `eslint-disable` / `stylelint-disable` comments, lower coverage
 thresholds or skip tests without asking.
-
-## Workflow
-
-Forge flow: anvil tracks the work, OpenSpec holds the decisions.
-
-- **anvil** (`anvil` CLI, `anvil@anvil-hq` plugin) only tracks: priority, status, blockers and
-  the journal that carries one session into the next. The session starts with its briefing.
-- **OpenSpec** holds what the project decided: current requirements and business rules
-  (`openspec/specs/`), why a change is made (`proposal.md`), technical decisions (`design.md`)
-  and implementation tasks (`tasks.md`). A decision made in a session is written there; the
-  journal only mentions it.
-
-Every request goes through these steps:
-
-1. **Focus.** Tie the request to an anvil item. If it is not trivial and has no item, say it is
-   off-priority and offer to note it in the inbox and go back to the focus, unless the user
-   decides to switch.
-2. **Explore** read-only and resolve doubts before changing anything (`/opsx:explore` if needed).
-3. **Classify** and say the level in one line, with the signal that decided it; the user may
-   change it. Take the lowest level whose signals all hold:
-   - **Trivial:** no change of behaviour (typo, copy, formatting, a dependency bump). Implement
-     directly.
-   - **Small:** changes behaviour, but one agent's area covers it, it touches about three files
-     (specs aside) and adds no route, public API, data model, dependency or business rule. Plan
-     in one paragraph, the user's OK, then that agent implements it, test first if there is
-     logic. No OpenSpec change; if it outgrows these signals, stop and propose Normal.
-   - **Normal:** a bounded feature. `/opsx:propose` (proposal, delta, tasks; `design.md` only for
-     a technical decision) → the user reviews → `/opsx:apply` test first → `/opsx:archive`.
-   - **Risky:** exposed to the Internet, authentication, personal data. Normal plus
-     `/opsx:explore`, `design.md`, a full review, `/opsx:verify` and the `code-reviewer` agent.
-
-   Trivial or Small that changes what a spec in `openspec/specs/` describes: update the spec.
-
-4. **Track.** The item goes to doing and names the OpenSpec change, if there is one. One item
-   per change: its steps are the phases only, the tasks stay in `tasks.md`.
-5. **Implement** task by task, each one through the review loop in "Commits and review". Normal
-   and Risky: you orchestrate, and each task goes to the agent `tasks.md` names (the rules are in
-   `openspec/config.yaml`). Check each anvil step when it is completed; if something blocks, set
-   the item to blocked with the reason.
-6. **Close with proof:** the definition-of-done commands, the PR and the change archived, if
-   any. The item goes to done only when the user confirms the merge.
-7. **End of session:** the user runs `/anvil:wrap-up`, which checks the items against what was
-   done and writes the journal note.
-
-Without asking you may move an item to doing or blocked and check steps. Always ask before
-creating an item, closing one (done or cancelled) or skipping a step. Change items only with the
-`anvil` CLI, never by editing its files.
-
-## Commits and review
-
-Work on a branch, never on `main`. One logical change per commit, usually one OpenSpec task.
-
-Review loop, for every task (or every group of OpenSpec tasks run in parallel):
-
-1. Finish the task and run the definition of done.
-2. Read your own diff for debug code, TODOs and unrelated changes, then run the `code-reviewer`
-   agent and fix what it finds.
-3. Stop. Summarise what changed, the real check results and what the user should look at. The
-   user reviews locally (`git diff`).
-4. Commit only after the user's OK. If they ask for changes, apply them and go back to step 1.
-
-Commit message: Conventional Commits with the type's emoji in front, imperative subject under
-72 characters (aim for 50) with no final period, a body that explains why when it is not obvious,
-and the anvil item as a trailer:
-
-```
-✨ feat(contact): validate email after first blur
-
-Errors shown while typing felt hostile; they now appear once the field loses focus.
-
-Refs: <ITEM-ID>
-```
-
-| Type       | Emoji | For                         |
-| ---------- | ----- | --------------------------- |
-| `feat`     | ✨    | New feature                 |
-| `fix`      | 🐛    | Bug fix                     |
-| `docs`     | 📝    | Documentation only          |
-| `style`    | 🎨    | Formatting, no logic change |
-| `refactor` | ♻️    | Restructure, same behaviour |
-| `perf`     | ⚡️    | Performance                 |
-| `test`     | ✅    | Tests                       |
-| `build`    | 📦️    | Build system, dependencies  |
-| `ci`       | 👷    | CI                          |
-| `chore`    | 🔧    | Maintenance, configuration  |
-| `revert`   | ⏪️    | Revert a commit             |
-
-A breaking change adds `!` after the type or scope and a `BREAKING CHANGE:` footer. Use the
-Unicode emoji, never `:shortcodes:`.
-
-Pull request and merge, once the user says the cycle is fine:
-
-1. Normal and Risky: `/opsx:archive` on the branch, so the specs change in the same PR. Check
-   every commit subject (`git log main..HEAD --format=%s`) against the format above.
-2. `git push -u origin HEAD` (the `pre-push` hook blocks `main` and runs `npm run check`).
-3. `gh pr create`: title in the commit format (it becomes the merge commit message); body with
-   the anvil item, the OpenSpec change, a short summary and the definition-of-done results.
-4. Ask to merge with `gh pr merge <number> --merge`. The permission prompt is the user's final
-   approval; never use `--admin`, `--squash` or `--rebase`.
-5. After the merge: `git switch main && git pull`, and propose closing the item with the PR as
-   evidence.
 
 ## Project structure
 
