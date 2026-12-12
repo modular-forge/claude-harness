@@ -7,6 +7,7 @@ description: >
   Do NOT use for: production code (→ angular-dev), styles (→ ux-ui), reviewing a diff
   (→ code-reviewer).
 model: sonnet
+effort: medium
 color: green
 tools:
   - Read

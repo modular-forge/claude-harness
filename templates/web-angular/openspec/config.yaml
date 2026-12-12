@@ -15,6 +15,11 @@ rules:
       creates or changes. Example:
       `- [ ] 2.1 Add src/app/projects/projects.data.ts; verify with its spec → angular-dev`.
     - >-
+      The agent's own model and effort fit most tasks. Raise them only when a task needs it, after
+      the agent: `→ angular-dev (effort: high)` for tricky logic, security-sensitive code or a
+      failed earlier attempt; `(model: opus)` for a task whose purpose is analysis or finding
+      bugs. Never lower an analysis agent below `opus`.
+    - >-
       One agent per task. Split work that needs two, for example the failing spec first
       (→ testing), then the code that makes it pass (→ angular-dev).
     - >-
@@ -34,6 +39,10 @@ operations:
         Agent tool: give it the change name, the task number and text, and tell it to read the
         change's proposal, design and tasks. If a task names no agent, or an agent this session
         does not have, stop and ask the user.
+      - >-
+        If a task gives `(model: …)` or `(effort: …)` after its agent, pass them as the Agent
+        tool's `model` and `effort` parameters; otherwise leave both out so the agent's own
+        frontmatter applies.
       - >-
         Work group by group. Launch the agents of every pending task in the group at once, with
         several Agent calls in one message, and wait for all of them before you go on. They share

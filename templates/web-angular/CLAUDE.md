@@ -186,14 +186,16 @@ src/app/
 ## Agents
 
 OpenSpec tasks and Small changes pick their agent from this table. Add the project's own agents.
+Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`high`, implementing
+`sonnet`/`medium`, docs `haiku`/`low`. A task may raise them (`openspec/config.yaml`).
 
-| Agent           | Use it for                                                             |
-| --------------- | ---------------------------------------------------------------------- |
-| `angular-dev`   | Components, templates, services, routing, signals, data files          |
-| `ux-ui`         | Layout, SCSS, design tokens, responsive and visual checks in a browser |
-| `testing`       | Unit tests and coverage gaps; can write the spec first                 |
-| `code-reviewer` | Read-only review of the current changes before commit, push or PR      |
-| `docs`          | README, CLAUDE.md, `.claude/` files, TSDoc                             |
+| Agent           | Model, effort    | Use it for                                                             |
+| --------------- | ---------------- | ---------------------------------------------------------------------- |
+| `angular-dev`   | `sonnet`, medium | Components, templates, services, routing, signals, data files          |
+| `ux-ui`         | `sonnet`, medium | Layout, SCSS, design tokens, responsive and visual checks in a browser |
+| `testing`       | `sonnet`, medium | Unit tests and coverage gaps; can write the spec first                 |
+| `code-reviewer` | `opus`, high     | Read-only review of the current changes before commit, push or PR      |
+| `docs`          | `haiku`, low     | README, CLAUDE.md, `.claude/` files, TSDoc                             |
 
 ## Project specifics
 

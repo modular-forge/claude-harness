@@ -51,7 +51,10 @@ during `/opsx:apply` the main session hands each task to its agent and reviews t
 `## N.` group in `tasks.md` is a batch of tasks that share no files: their agents run in parallel
 in the same working tree (worktrees start from `main`, so they are not used), run only checks
 scoped to their files, and the main session runs the definition of done and the review once per
-group.
+group. Each agent sets `model` and `effort` by purpose (analysis or finding bugs on `opus` at
+`high`, implementers on `sonnet` at `medium`, docs on `haiku` at `low`), and a task can raise them
+with `(model: …)` or `(effort: …)` after its agent; the main session's model and effort are left
+to the user (`/model`, `/effort`).
 
 `Bash(...)` permission rules are repeated as `PowerShell(...)`: on Windows Claude Code may use
 either tool, and the rules of one do not cover the other. **Deny rules are not a security

@@ -8,6 +8,7 @@ description: >
   tests (→ testing), reviewing a diff (→ code-reviewer), README, CLAUDE.md or .claude/ files
   (→ docs).
 model: sonnet
+effort: medium
 color: blue
 tools:
   - Read

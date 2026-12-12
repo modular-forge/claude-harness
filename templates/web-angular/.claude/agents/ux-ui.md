@@ -8,6 +8,7 @@ description: >
   Do NOT use for: TypeScript logic, services or data (→ angular-dev), tests (→ testing),
   reviewing a diff (→ code-reviewer).
 model: sonnet
+effort: medium
 color: purple
 tools:
   - Read

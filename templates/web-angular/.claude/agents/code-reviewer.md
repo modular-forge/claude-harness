@@ -5,7 +5,8 @@ description: >
   before the user commits, pushes or opens a PR; checking a finished OpenSpec task against its
   proposal; a second opinion on a risky change.
   Do NOT use for: fixing what it finds (→ angular-dev, ux-ui or testing), writing docs (→ docs).
-model: sonnet
+model: opus
+effort: high
 color: red
 tools:
   - Read
