@@ -178,7 +178,7 @@ if ($own.Knip -and $knip) {
 }
 foreach ($tool in $own.Tools) {
   if (-not (Test-Path -LiteralPath (Join-Path $Target "node_modules\$tool\package.json"))) {
-    $todo.Add("node_modules\$tool is missing: the lint hook skips it until it is installed (npm ci).")
+    $todo.Add("node_modules\$tool is missing: the edit hook skips it until the dependencies are installed.")
   }
 }
 $todo.Add('Fill in CLAUDE.md (everything between <angle brackets>) and review .claude/rules/.')
