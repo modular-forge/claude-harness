@@ -9,7 +9,8 @@ Forge flow: anvil tracks the work, OpenSpec holds the decisions.
 - **OpenSpec** holds what the project decided: current requirements and business rules
   (`openspec/specs/`), why a change is made (`proposal.md`), technical decisions (`design.md`)
   and implementation tasks (`tasks.md`). A decision made in a session is written there; the
-  journal only mentions it.
+  journal only mentions it. `docs/architecture.md` describes the current structure, and a change
+  that alters it updates that file in its last group of tasks.
 
 Every request goes through these steps:
 

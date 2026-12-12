@@ -15,20 +15,21 @@ in Spanish.
 
 | Template       | For                                                                 | Version |
 | -------------- | ------------------------------------------------------------------- | ------- |
-| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.5.0   |
-| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.0.0   |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.6.0   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.1.0   |
 
 ## Base layer (`templates/base/`)
 
 What every template shares. `apply-template.ps1` copies the chosen template, then each base file
 the template does not have itself: a template overrides a base file by shipping the same path.
 
-| Path                        | What it is                                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `.claude/rules/workflow.md` | The forge flow: focus, explore, classify (trivial, small, normal, risky), track, implement, close. No `paths`: loaded at launch      |
-| `.claude/rules/commits.md`  | Review loop, commit format, pull request and merge. No `paths`: loaded at launch                                                     |
-| `.claude/rules/security/`   | `dependencies.md` (supply chain) and `ci.md` (GitHub workflows), loaded when Claude touches matching files                           |
-| `openspec/config.yaml`      | OpenSpec config: shared context, each task names its agent, `/opsx:apply` delegates tasks to their agents (`openspec init` keeps it) |
+| Path                        | What it is                                                                                                                                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.claude/rules/workflow.md` | The forge flow: focus, explore, classify (trivial, small, normal, risky), track, implement, close. No `paths`: loaded at launch                                                                                                                                                                        |
+| `.claude/rules/commits.md`  | Review loop, commit format, pull request and merge. No `paths`: loaded at launch                                                                                                                                                                                                                       |
+| `.claude/rules/security/`   | `dependencies.md` (supply chain) and `ci.md` (GitHub workflows), loaded when Claude touches matching files                                                                                                                                                                                             |
+| `openspec/config.yaml`      | OpenSpec config: proposals open with the user's literal request and add nothing the user did not give; one intention per change; small vertical tasks, test first, each naming its agent; `/opsx:apply` delegates tasks to their agents and stops after two failed attempts (`openspec init` keeps it) |
+| `docs/architecture.md`      | Skeleton of the current structure (overview, structure, data flow, external services, decisions), updated by the last group of a change that alters it                                                                                                                                                 |
 
 `settings.json` is not shared: Claude Code reads a single project settings file, so each template
 keeps its own copy of the common permissions.
@@ -232,6 +233,14 @@ content (domain, structure, decisions) stays in that project.
   turn. Occasional ones (`claude-security`, `claude-code-setup`, `hookify`) are installed at user
   scope and enabled only when needed.
 - **Scripts are ASCII only:** Windows PowerShell 5.1 reads `.ps1` files without a BOM as ANSI.
+
+## Licence
+
+claude-harness is under the [PolyForm Shield License 1.0.0](LICENSE): anyone may use it, also at
+work and to build their own projects with its templates, but not to offer a product that competes
+with it. It is source-available, not open source in the OSI sense. The vendored pieces below keep
+their own licences. Outside contributions need a contributor licence agreement, so ask in an issue
+before opening a pull request.
 
 ## Provenance and licences
 
