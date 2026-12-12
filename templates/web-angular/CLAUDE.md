@@ -88,21 +88,27 @@ Every request goes through these steps:
    off-priority and offer to note it in the inbox and go back to the focus, unless the user
    decides to switch.
 2. **Explore** read-only and resolve doubts before changing anything (`/opsx:explore` if needed).
-3. **Classify** with the resumption test: could the work be picked up again with only the
-   request and the `git diff`?
+3. **Classify** and say the level in one line, with the signal that decided it; the user may
+   change it. Take the lowest level whose signals all hold:
+   - **Trivial:** no change of behaviour (typo, copy, formatting, a dependency bump). Implement
+     directly.
+   - **Small:** changes behaviour, but one agent's area covers it, it touches about three files
+     (specs aside) and adds no route, public API, data model, dependency or business rule. Plan
+     in one paragraph, the user's OK, then that agent implements it, test first if there is
+     logic. No OpenSpec change; if it outgrows these signals, stop and propose Normal.
+   - **Normal:** a bounded feature. `/opsx:propose` (proposal, delta, tasks; `design.md` only for
+     a technical decision) → the user reviews → `/opsx:apply` test first → `/opsx:archive`.
+   - **Risky:** exposed to the Internet, authentication, personal data. Normal plus
+     `/opsx:explore`, `design.md`, a full review, `/opsx:verify` and the `code-reviewer` agent.
 
-   | Level   | Examples                                                 | Process                                                                                                                                             |
-   | ------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Trivial | Typo, style, dependency bump with no change of behaviour | Implement directly, no OpenSpec change. If it alters what the visitor sees, update the spec                                                         |
-   | Normal  | A bounded feature                                        | `/opsx:propose` (proposal, delta, tasks; `design.md` only for a technical decision) → the user reviews → `/opsx:apply` test first → `/opsx:archive` |
-   | Risky   | Exposed to the Internet, authentication, data            | Normal plus `/opsx:explore`, `design.md`, a full review, `/opsx:verify` and the `code-reviewer` agent                                               |
+   Trivial or Small that changes what a spec in `openspec/specs/` describes: update the spec.
 
-4. **Track.** The item goes to doing and names the OpenSpec change. One item per change: its
-   steps are the phases only, the tasks stay in `tasks.md`.
+4. **Track.** The item goes to doing and names the OpenSpec change, if there is one. One item
+   per change: its steps are the phases only, the tasks stay in `tasks.md`.
 5. **Implement** task by task, each one through the review loop in "Commits and review". Check
    each step when it is completed; if something blocks, set the item to blocked with the reason.
-6. **Close with proof:** the definition-of-done commands, the PR and the change archived. The
-   item goes to done only when the user confirms the merge.
+6. **Close with proof:** the definition-of-done commands, the PR and the change archived, if
+   any. The item goes to done only when the user confirms the merge.
 7. **End of session:** the user runs `/anvil:wrap-up`, which checks the items against what was
    done and writes the journal note.
 

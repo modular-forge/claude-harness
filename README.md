@@ -35,7 +35,9 @@ in Spanish.
 The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
 [anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
 the journal between sessions) and OpenSpec holds the decisions (requirements, proposals, designs
-and tasks). Work is classified as trivial, normal or risky, and only trivial work skips OpenSpec.
+and tasks). Work is classified as trivial, small, normal or risky with objective signals (one
+agent's area, about three files, no new route, API, data model, dependency or business rule for
+small); trivial and small work skip OpenSpec.
 `settings.json` enables the `anvil@anvil-hq` plugin, whose session hook prints the project's
 briefing, and allows the anvil commands Claude may run without asking: reading, moving an item to
 doing or blocked and checking steps. Creating or closing items and skipping steps still ask.
