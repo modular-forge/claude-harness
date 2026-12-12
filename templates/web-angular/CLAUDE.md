@@ -105,8 +105,10 @@ Every request goes through these steps:
 
 4. **Track.** The item goes to doing and names the OpenSpec change, if there is one. One item
    per change: its steps are the phases only, the tasks stay in `tasks.md`.
-5. **Implement** task by task, each one through the review loop in "Commits and review". Check
-   each step when it is completed; if something blocks, set the item to blocked with the reason.
+5. **Implement** task by task, each one through the review loop in "Commits and review". Normal
+   and Risky: you orchestrate, and each task goes to the agent `tasks.md` names (the rules are in
+   `openspec/config.yaml`). Check each anvil step when it is completed; if something blocks, set
+   the item to blocked with the reason.
 6. **Close with proof:** the definition-of-done commands, the PR and the change archived, if
    any. The item goes to done only when the user confirms the merge.
 7. **End of session:** the user runs `/anvil:wrap-up`, which checks the items against what was
@@ -182,6 +184,8 @@ src/app/
 ```
 
 ## Agents
+
+OpenSpec tasks and Small changes pick their agent from this table. Add the project's own agents.
 
 | Agent           | Use it for                                                             |
 | --------------- | ---------------------------------------------------------------------- |

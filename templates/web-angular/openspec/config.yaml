@@ -1,0 +1,36 @@
+schema: spec-driven
+
+# web-angular template (modular-forge/claude-harness). `openspec init` keeps this file.
+# Constraints an agent cannot infer from the code; CLAUDE.md and .claude/rules/ hold the rest.
+context: |
+  Write every artifact (proposal, specs, design, tasks) in English, even when the user writes in Spanish.
+  <Visibility: if the repository is public, no secrets, personal data, internal hostnames or IPs.>
+  <Runtime: for example, a static prerendered Angular app with no server or backend.>
+
+rules:
+  tasks:
+    - >-
+      End every task with the agent that carries it out, as `→ agent-name`, taken from the Agents
+      table in CLAUDE.md (the project may have added its own agents). Example:
+      `- [ ] 2.1 Add the projects data file; verify with its spec → angular-dev`.
+    - >-
+      One agent per task. Split work that needs two, for example the failing spec first
+      (→ testing), then the code that makes it pass (→ angular-dev).
+    - >-
+      Review is not a task: the review loop in CLAUDE.md runs code-reviewer after each task.
+
+operations:
+  apply:
+    guidance:
+      - >-
+        You orchestrate; you do not implement. Hand each task to the agent it names with the
+        Agent tool: give it the change name, the task number and text, and tell it to read the
+        change's proposal, design and tasks. If a task names no agent, or an agent this session
+        does not have, stop and ask the user.
+      - >-
+        Agents do not edit tasks.md. When an agent returns, read its summary and the diff; mark the
+        task done only if the task is fully implemented and its checks passed. Otherwise send it
+        back to the same agent with what is missing, or ask the user.
+      - >-
+        After each task, follow the review loop in CLAUDE.md ("Commits and review") before the
+        next one.

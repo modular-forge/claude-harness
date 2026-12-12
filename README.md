@@ -27,8 +27,9 @@ in Spanish.
 | `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                              |
 | `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                    |
 | `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                              |
-| `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")            |
+| `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")           |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                               |
+| `openspec/config.yaml`                | OpenSpec config: shared context, each task names its agent, `/opsx:apply` delegates tasks to their agents (`openspec init` keeps it)                   |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                     |
 | `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                       |
 
@@ -43,7 +44,10 @@ briefing, and allows the anvil commands Claude may run without asking: reading, 
 doing or blocked and checking steps. Creating or closing items and skipping steps still ask.
 
 The subagents are generic: they read the project specifics from `CLAUDE.md`, which subagents load
-at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`.
+at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`. In
+normal and risky work every OpenSpec task ends with the agent that carries it out
+(`→ angular-dev`), chosen from the Agents table in `CLAUDE.md`, so agents a project adds count too;
+during `/opsx:apply` the main session hands each task to its agent and reviews the result.
 
 `Bash(...)` permission rules are repeated as `PowerShell(...)`: on Windows Claude Code may use
 either tool, and the rules of one do not cover the other. **Deny rules are not a security
