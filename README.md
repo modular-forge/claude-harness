@@ -47,7 +47,11 @@ The subagents are generic: they read the project specifics from `CLAUDE.md`, whi
 at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`. In
 normal and risky work every OpenSpec task ends with the agent that carries it out
 (`→ angular-dev`), chosen from the Agents table in `CLAUDE.md`, so agents a project adds count too;
-during `/opsx:apply` the main session hands each task to its agent and reviews the result.
+during `/opsx:apply` the main session hands each task to its agent and reviews the result. Each
+`## N.` group in `tasks.md` is a batch of tasks that share no files: their agents run in parallel
+in the same working tree (worktrees start from `main`, so they are not used), run only checks
+scoped to their files, and the main session runs the definition of done and the review once per
+group.
 
 `Bash(...)` permission rules are repeated as `PowerShell(...)`: on Windows Claude Code may use
 either tool, and the rules of one do not cover the other. **Deny rules are not a security

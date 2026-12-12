@@ -122,7 +122,7 @@ creating an item, closing one (done or cancelled) or skipping a step. Change ite
 
 Work on a branch, never on `main`. One logical change per commit, usually one OpenSpec task.
 
-Review loop, for every task:
+Review loop, for every task (or every group of OpenSpec tasks run in parallel):
 
 1. Finish the task and run the definition of done.
 2. Read your own diff for debug code, TODOs and unrelated changes, then run the `code-reviewer`
