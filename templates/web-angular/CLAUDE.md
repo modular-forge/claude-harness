@@ -25,8 +25,8 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
   one guide at a time, and apply its fallbacks for anything outside the target.
 - Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
   you did not create, or touching anything outside this repository.
-- Never open `src/environments/` or `src/app/app.config*.ts` (settings deny it). If a change
-  needs them, say what to change and let the user do it.
+- Never open `src/environments/` (settings deny it): say what to change and let the user do it.
+  `src/app/app.config*.ts` may be read; editing it needs the user's OK (settings ask).
 - Dependencies: never a version under 7 days old, never `@latest`; on `ESTRICTALLOWSCRIPTS`, stop
   and tell the user. The rest is in `.claude/rules/security/dependencies.md`.
 
