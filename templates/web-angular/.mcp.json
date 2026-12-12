@@ -6,7 +6,7 @@
     },
     "playwright": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.83", "--isolated", "--headless"]
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.86", "--isolated", "--headless"]
     },
     "chrome-devtools": {
       "command": "cmd",
@@ -14,9 +14,10 @@
         "/c",
         "npx",
         "-y",
-        "chrome-devtools-mcp@1.10.1",
+        "chrome-devtools-mcp@1.15.0",
         "--isolated",
-        "--no-usage-statistics"
+        "--no-usage-statistics",
+        "--no-performance-crux"
       ]
     }
   }

@@ -1,5 +1,24 @@
 # Changelog
 
+## web-angular 1.6.1 and node-tooling 1.1.1 (2026-12-12)
+
+Monthly version review (newest release at least 7 days old).
+
+- `.mcp.json`: `@playwright/mcp` 0.0.83 → 0.0.86, `chrome-devtools-mcp` 1.10.1 → 1.15.0, now
+  also with `--no-performance-crux`, so performance traces no longer send page URLs to Google's
+  CrUX API.
+- `skills/angular-developer`: `angular/skills` commit `cc8825d` (2026-12-01): error boundaries
+  (`@boundary`, Angular 22.2+), avoiding expensive work in templates, stacked `@case`, arrow
+  functions in templates. Copied unchanged again: the earlier copy had its code samples
+  reformatted by Prettier.
+- `skills/modern-web-guidance`: 1.0.1 → 1.0.3 (`SKILL.md` and the `npx` rules in
+  `settings.json`). The skill now ends with a one-line mention instead of a `### Modern Web
+Guidance` section; `DISABLE_TELEMETRY=1` still turns its telemetry off.
+- node-tooling CI: `actions/setup-node` v7.1.0 → v7.2.0, pinned by SHA.
+- Unchanged, already the newest: `accessibility` skill, `actions/checkout` v7.0.1, gitleaks
+  8.30.1, actionlint 1.7.12, `typescript` 7.0.2, `prettier` 3.10.2, `@types/node` 24.19.4
+  (24.19.5 is less than 7 days old).
+
 ## web-angular 1.6.0 and node-tooling 1.1.0 (2026-12-12)
 
 The rest of the OpenSpec flow (option A), in the base layer, so both templates get it.
