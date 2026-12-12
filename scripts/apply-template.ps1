@@ -57,6 +57,16 @@ $settings = @{
     )
     Knip = $true
   }
+  'node-tooling' = @{
+    Ignore = @()
+    Tools = @('prettier')
+    Steps = @(
+      'Fill in package.json (name, description, bin, repository) and choose a licence with the user: LICENSE file and "license" in package.json. The template fixes none.',
+      'npm install, so package-lock.json is created with the pinned dev dependencies (install scripts stay off through .npmrc), then npm run hooks to activate .githooks.',
+      'Official plugins at project scope: claude plugin install <name>@claude-plugins-official --scope project (typescript-lsp, security-guidance, pr-review-toolkit).'
+    )
+    Knip = $false
+  }
 }
 if (-not $settings.ContainsKey($Template)) { Stop-WithError "apply-template.ps1 has no settings for '$Template': add an entry to `$settings" }
 $own = $settings[$Template]
