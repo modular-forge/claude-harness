@@ -20,8 +20,8 @@ in Spanish.
 
 | Template       | For                                                                 | Version |
 | -------------- | ------------------------------------------------------------------- | ------- |
-| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.6.0   |
-| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.1.0   |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.6.1   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.1.1   |
 
 ## Base layer (`templates/base/`)
 
@@ -226,6 +226,9 @@ content (domain, structure, decisions) stays in that project.
   `--skill-version` matches the CLI. Its telemetry (it sends every search query to Google) is off
   through `"env": { "DISABLE_TELEMETRY": "1" }` in `settings.json`. The Google plugin is not used:
   it only adds auto-updates.
+- **Chrome DevTools MCP sends nothing to Google:** it runs with `--no-usage-statistics` (usage
+  statistics) and `--no-performance-crux` (otherwise performance traces send the page URLs to the
+  CrUX API for field data, which a local dev server does not have anyway).
 - **Native Windows only:** MCP servers start with `cmd /c npx …`. On Linux or macOS, drop `cmd` and
   `/c`.
 - **claude.ai connectors are off in projects** (`"disableClaudeAiConnectors": true` in
@@ -251,9 +254,9 @@ before opening a pull request.
 
 | Piece                        | Source                                                                                                                                                         | Licence                                                     |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `d34ef97fb884a5391a889a8168fb4c15029c495f` (2026-10-14), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
+| `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `cc8825d628a800d87cab7d7c7971f9d7f5d5c259` (2026-12-01), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
-| `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.1 (2026-11-16), `SKILL.md` only, `@latest` replaced with `@1.0.1` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
+| `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.3 (2026-11-30), `SKILL.md` only, `@latest` replaced with `@1.0.3` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
 | `hooks/lint.mjs`             | Own (derived from an earlier project's lint hook)                                                                                                              | —                                                           |
 | `node-tooling` base and CI   | Own (derived from an earlier dependency-free tool)                                                                                                             | —                                                           |
 | Agents                       | Own (structure started from `davila7/claude-code-templates`)                                                                                                   | —                                                           |
