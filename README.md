@@ -5,7 +5,8 @@ path-scoped rules, subagents, skills, a lint hook, permissions, MCP servers and 
 Each project **copies** a template when it starts and adapts it in its own repository; this
 repository only keeps the generic base.
 
-One branch (`main`). Each template is a folder under `templates/`.
+One branch (`main`). Each template is a folder under `templates/`; `templates/base/` holds what
+every template shares.
 
 Everything in this repository and in the projects is written in English. Claude talks to the user
 in Spanish.
@@ -16,24 +17,40 @@ in Spanish.
 | ------------- | ------------------------------------------------ | ------- |
 | `web-angular` | Angular websites (standalone, Vitest, prerender) | 1.4.1   |
 
+## Base layer (`templates/base/`)
+
+What every template shares. `apply-template.ps1` copies the chosen template, then each base file
+the template does not have itself: a template overrides a base file by shipping the same path.
+
+| Path                        | What it is                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `.claude/rules/workflow.md` | The forge flow: focus, explore, classify (trivial, small, normal, risky), track, implement, close. No `paths`: loaded at launch      |
+| `.claude/rules/commits.md`  | Review loop, commit format, pull request and merge. No `paths`: loaded at launch                                                     |
+| `.claude/rules/security/`   | `dependencies.md` (supply chain) and `ci.md` (GitHub workflows), loaded when Claude touches matching files                           |
+| `openspec/config.yaml`      | OpenSpec config: shared context, each task names its agent, `/opsx:apply` delegates tasks to their agents (`openspec init` keeps it) |
+
+`settings.json` is not shared: Claude Code reads a single project settings file, so each template
+keeps its own copy of the common permissions.
+
 ## What `web-angular` contains
+
+On top of the base layer:
 
 | Path                                  | What it is                                                                                                                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `CLAUDE.md`                           | Project instructions skeleton. Everything between `<angle brackets>` is filled in per project                                                                                                                      |
 | `.claude/settings.json`               | Permissions (denies destructive git, deletions, `npm audit fix`, approving install scripts, reading `.env` and credentials, opening `src/environments/`; editing `app.config*.ts` asks), hook and official plugins |
 | `.claude/hooks/lint.mjs`              | After every edit: Prettier on the file, then ESLint (`src/**/*.{ts,html}`) or Stylelint (`src/**/*.scss`). Failures are shown to Claude                                                                            |
-| `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`; `security/` (dependencies, public assets, server, CI) and `structure/app.md` (folder boundaries, adapted per project) |
+| `.claude/rules/`                      | Rules loaded only when Claude touches matching files: `angular.md`, `styles.md`, `tests.md`; `security/public-assets.md` and `security/server.md` and `structure/app.md` (folder boundaries, adapted per project)  |
 | `.claude/agents/`                     | `angular-dev`, `ux-ui`, `testing`, `code-reviewer` (read-only) and `docs`                                                                                                                                          |
 | `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                                                                                |
 | `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                                                                                          |
 | `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")                                                                       |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                                                                                           |
-| `openspec/config.yaml`                | OpenSpec config: shared context, each task names its agent, `/opsx:apply` delegates tasks to their agents (`openspec init` keeps it)                                                                               |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                                                                                 |
 | `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                                                                                   |
 
-The template works with the **forge flow**, described in the Workflow section of `CLAUDE.md`:
+Every template works with the **forge flow**, described in `.claude/rules/workflow.md`:
 [anvil](https://github.com/modular-forge/anvil-hq) tracks the work (priority, status, blockers and
 the journal between sessions) and OpenSpec holds the decisions (requirements, proposals, designs
 and tasks). Work is classified as trivial, small, normal or risky with objective signals (one
@@ -61,7 +78,7 @@ either tool, and the rules of one do not cover the other. **Deny rules are not a
 boundary** (the Claude Code docs say so: `git -C . push` does not match `Bash(git push*)`); what
 really protects the repository are the Husky hooks and the PR review.
 
-Commits and review ("Commits and review" in `CLAUDE.md`): Claude finishes a task, runs the
+Commits and review (`.claude/rules/commits.md`): Claude finishes a task, runs the
 definition of done and the `code-reviewer` agent, and stops; the user reviews the diff locally and
 Claude commits only after their OK. Messages are Conventional Commits with the type's emoji in
 front (`✨ feat(scope): …`) and a `Refs: <item>` trailer that links the commit to its anvil item.
@@ -151,7 +168,8 @@ adaptations (the script prints the request). After reviewing, `-Mark` records th
 ## Improve a template
 
 If something improved in a project is useful to every project, commit it here on its own, note it
-in `CHANGELOG.md` and bring it to the other projects with `template-changes.ps1`. Project-specific
+in `CHANGELOG.md` and bring it to the other projects with `template-changes.ps1`. What every
+template needs goes to `templates/base/`. Project-specific
 content (domain, structure, decisions) stays in that project.
 
 ## Maintenance

@@ -1,11 +1,11 @@
 schema: spec-driven
 
-# web-angular template (modular-forge/claude-harness). `openspec init` keeps this file.
+# claude-harness base layer, shared by every template. `openspec init` keeps this file.
 # Constraints an agent cannot infer from the code; CLAUDE.md and .claude/rules/ hold the rest.
 context: |
   Write every artifact (proposal, specs, design, tasks) in English, even when the user writes in Spanish.
   <Visibility: if the repository is public, no secrets, personal data, internal hostnames or IPs.>
-  <Runtime: for example, a static prerendered Angular app with no server or backend.>
+  <Runtime: for example, a static site with no backend, or a CLI tool with no network access.>
 
 rules:
   tasks:
@@ -13,7 +13,7 @@ rules:
       End every task with the agent that carries it out, as `→ agent-name`, taken from the Agents
       table in CLAUDE.md (the project may have added its own agents). Name the files the task
       creates or changes. Example:
-      `- [ ] 2.1 Add src/app/projects/projects.data.ts; verify with its spec → angular-dev`.
+      `- [ ] 2.1 Add src/<feature>/<file>.ts; verify with its spec → <agent>`.
     - >-
       The agent's own model and effort fit most tasks. Raise them only when a task needs it, after
       the agent: `→ angular-dev (effort: high)` for tricky logic, security-sensitive code or a
@@ -25,15 +25,16 @@ rules:
       motion where they matter, and the result is recorded in the PR.
     - >-
       One agent per task. Split work that needs two, for example the failing spec first
-      (→ testing), then the code that makes it pass (→ angular-dev).
+      (→ testing), then the code that makes it pass (→ the implementing agent).
     - >-
       Each `## N.` group is a batch whose tasks run at the same time, so tasks in one group never
       share a file and never need another's result: a task that depends on another goes in a
-      later group. At most one task per group uses the dev server or a browser, or runs
-      project-wide commands such as `npm run test:ci`. Tasks that must run in order go in
+      later group. At most one task per group uses a dev server or a browser, or runs
+      project-wide commands such as a coverage run. Tasks that must run in order go in
       consecutive groups of one task.
     - >-
-      Review is not a task: the review loop in CLAUDE.md runs code-reviewer after each group.
+      Review is not a task: the review loop in .claude/rules/commits.md runs code-reviewer after
+      each group.
 
 operations:
   apply:
@@ -59,5 +60,5 @@ operations:
         missing, or ask the user.
       - >-
         When the group is done, run the definition of done once and follow the review loop in
-        CLAUDE.md ("Commits and review") for the whole group. After the user's OK, commit each
+        .claude/rules/commits.md for the whole group. After the user's OK, commit each
         task on its own, staging only its files.
