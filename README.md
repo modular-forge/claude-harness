@@ -20,8 +20,8 @@ in Spanish.
 
 | Template       | For                                                                 | Version |
 | -------------- | ------------------------------------------------------------------- | ------- |
-| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.6.1   |
-| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.1.1   |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.7.0   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.2.0   |
 
 ## Base layer (`templates/base/`)
 
@@ -67,16 +67,18 @@ small); trivial and small work skip OpenSpec.
 briefing, and allows the anvil commands Claude may run without asking: reading, moving an item to
 doing or blocked and checking steps. Creating or closing items and skipping steps still ask.
 
-The subagents are generic: they read the project specifics from `CLAUDE.md`, which subagents load
-at startup. Adapting the template to a project is mostly a matter of filling in `CLAUDE.md`. In
-normal and risky work every OpenSpec task ends with the agent that carries it out
-(`→ angular-dev`), chosen from the Agents table in `CLAUDE.md`, so agents a project adds count too;
-during `/opsx:apply` the main session hands each task to its agent and reviews the result. Each
+The subagents are generic and short: they read the project specifics from `CLAUDE.md` and
+`.claude/rules/`, which subagents load too, and their own file holds only their tools, model and
+effort, the limits of their role and the summary they hand back. Adapting the template to a
+project is mostly a matter of filling in `CLAUDE.md`. In normal and risky work every OpenSpec task
+ends with the agent that carries it out (`→ angular-dev`), chosen from the Agents table in
+`CLAUDE.md`, so agents a project adds count too; during `/opsx:apply` the main session hands each
+task to its agent and reviews the result. Each
 `## N.` group in `tasks.md` is a batch of tasks that share no files: their agents run in parallel
 in the same working tree (worktrees start from `main`, so they are not used), run only checks
 scoped to their files, and the main session runs the definition of done and the review once per
 group. Each agent sets `model` and `effort` by purpose (analysis or finding bugs on `opus` at
-`high`, implementers on `sonnet` at `medium`, docs on `haiku` at `low`), and a task can raise them
+`high`, implementers and docs on `sonnet` at `medium`), and a task can raise them
 with `(model: …)` or `(effort: …)` after its agent; the main session's model and effort are left
 to the user (`/model`, `/effort`).
 
@@ -175,7 +177,6 @@ For both:
    ```powershell
    claude plugin install typescript-lsp@claude-plugins-official --scope project
    claude plugin install security-guidance@claude-plugins-official --scope project
-   claude plugin install pr-review-toolkit@claude-plugins-official --scope project
    claude plugin install frontend-design@claude-plugins-official --scope project  # web-angular only
    ```
 3. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its

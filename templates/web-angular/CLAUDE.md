@@ -23,8 +23,9 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 - Browser support: this project's Baseline target is <Baseline Widely available>. Before writing
   HTML, CSS or client-side JS, look the pattern up with the `modern-web-guidance` skill, retrieving
   one guide at a time, and apply its fallbacks for anything outside the target.
-- Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
-  you did not create, or touching anything outside this repository.
+- Ask before: adding or upgrading a dependency, changing CI or deployment files or the builder
+  options in `angular.json`, deleting files you did not create, or touching anything outside this
+  repository.
 - Never open `src/environments/` (settings deny it): say what to change and let the user do it.
   `src/app/app.config*.ts` may be read; editing it needs the user's OK (settings ask).
 - Dependencies: never a version under 7 days old, never `@latest`; on `ESTRICTALLOWSCRIPTS`, stop
@@ -82,7 +83,8 @@ src/app/
 
 OpenSpec tasks and Small changes pick their agent from this table. Add the project's own agents.
 Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`high`, implementing
-`sonnet`/`medium`, docs `haiku`/`low`. A task may raise them (`openspec/config.yaml`).
+`sonnet`/`medium`, docs too (they write the files that steer every agent). A task may raise them
+(`openspec/config.yaml`).
 
 | Agent           | Model, effort    | Use it for                                                             |
 | --------------- | ---------------- | ---------------------------------------------------------------------- |
@@ -90,7 +92,7 @@ Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`hi
 | `ux-ui`         | `sonnet`, medium | Layout, SCSS, design tokens, responsive and visual checks in a browser |
 | `testing`       | `sonnet`, medium | Unit tests and coverage gaps; can write the spec first                 |
 | `code-reviewer` | `opus`, high     | Read-only review of the current changes before commit, push or PR      |
-| `docs`          | `haiku`, low     | README, CLAUDE.md, `.claude/` files, TSDoc                             |
+| `docs`          | `sonnet`, medium | README, CLAUDE.md, `.claude/` files, TSDoc                             |
 
 ## Project specifics
 

@@ -81,14 +81,15 @@ scripts/        # maintenance scripts run with node, never imported by src/
 
 OpenSpec tasks and Small changes pick their agent from this table. Add the project's own agents.
 Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`high`, implementing
-`sonnet`/`medium`, docs `haiku`/`low`. A task may raise them (`openspec/config.yaml`).
+`sonnet`/`medium`, docs too (they write the files that steer every agent). A task may raise them
+(`openspec/config.yaml`).
 
 | Agent           | Model, effort    | Use it for                                                          |
 | --------------- | ---------------- | ------------------------------------------------------------------- |
 | `node-dev`      | `sonnet`, medium | Modules in `src/`, the entry point, scripts, error handling, CLI UX |
 | `testing`       | `sonnet`, medium | `node:test` specs and coverage gaps; can write the test first       |
 | `code-reviewer` | `opus`, high     | Read-only review of the current changes before commit, push or PR   |
-| `docs`          | `haiku`, low     | README, CLAUDE.md, `.claude/` files, JSDoc on the public API        |
+| `docs`          | `sonnet`, medium | README, CLAUDE.md, `.claude/` files, JSDoc on the public API        |
 
 ## Project specifics
 

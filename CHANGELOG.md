@@ -1,5 +1,27 @@
 # Changelog
 
+## web-angular 1.7.0 and node-tooling 1.2.0 (2026-12-17)
+
+- `docs` agent: `haiku`/`low` → `sonnet`/`medium`. It writes `CLAUDE.md` and the `.claude/`
+  files that steer every other agent, so it no longer runs on the weakest model. The Agents
+  table in `CLAUDE.md` and the model rule in `docs.md` and the README say so.
+- `pr-review-toolkit` leaves `enabledPlugins`, the README and `apply-template.ps1`: its own
+  `code-reviewer` overlapped the template's, and which one ran depended on how each description
+  read. The template's `code-reviewer` (project rules, `opus`/`high`) is the reviewer. Projects
+  already set up: remove the line from `.claude/settings.json` and uninstall the plugin at project
+  scope.
+- Leaner agents (`angular-dev`, `ux-ui`, `testing`, `docs`, `node-dev`): each file keeps its
+  frontmatter, the limits of its role (only its task, never edit `tasks.md`, checks scoped to its
+  own files, never commit, ask instead of deciding) and the summary it hands back. Gone: generic
+  procedure current models follow on their own (read the files first, the smallest change) and
+  what `CLAUDE.md`, `.claude/rules/` or `openspec/config.yaml` already say, so a rule lives in one
+  place. `ux-ui` checks in the browser only the widths its change affects. `code-reviewer` keeps
+  its checklist: it is project-specific.
+- Two rules move out of the agents: the builder options in `angular.json` join the "Ask before"
+  list in `CLAUDE.md`, and no random data without a fixed seed joins web-angular's `tests.md`.
+- `rules/tests.md`: the full test run before finishing is the main session's; subagents run only
+  their own files. It contradicted the agents, and rules load inside subagents too.
+
 ## web-angular 1.6.1 and node-tooling 1.1.1 (2026-12-12)
 
 Monthly version review (newest release at least 7 days old).

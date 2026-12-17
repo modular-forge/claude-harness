@@ -19,7 +19,7 @@ paths:
 - Made-up data only: never copy real names, paths or records into tests.
 - Works on Linux and Windows: build paths with `path.join`, compare text without assuming `\n`
   line endings where the tool writes files.
-- Run one file while working: `node --test test/<file>.test.ts`. Before finishing:
-  `npm run check`.
+- Run one file while working: `node --test test/<file>.test.ts`. The main session runs
+  `npm run check` before finishing; subagents run only their own files.
 - A failing test is information: fix the code or ask; never delete, skip or weaken a test to go
   green.
