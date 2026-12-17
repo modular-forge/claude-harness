@@ -23,8 +23,9 @@ web-angular template (modular-forge/claude-harness). When applying it to a proje
 - Browser support: this project's Baseline target is <Baseline Widely available>. Before writing
   HTML, CSS or client-side JS, look the pattern up with the `modern-web-guidance` skill, retrieving
   one guide at a time, and apply its fallbacks for anything outside the target.
-- Ask before: adding or upgrading a dependency, changing CI or deployment files, deleting files
-  you did not create, or touching anything outside this repository.
+- Ask before: adding or upgrading a dependency, changing CI or deployment files or the builder
+  options in `angular.json`, deleting files you did not create, or touching anything outside this
+  repository.
 - Never open `src/environments/` (settings deny it): say what to change and let the user do it.
   `src/app/app.config*.ts` may be read; editing it needs the user's OK (settings ask).
 - Dependencies: never a version under 7 days old, never `@latest`; on `ESTRICTALLOWSCRIPTS`, stop

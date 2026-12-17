@@ -14,8 +14,9 @@ paths:
 - Act, wait, assert: change state through signals, inputs or DOM events, then
   `await fixture.whenStable()`, then assert. No `fixture.detectChanges()` or `markForCheck()`.
   Timers with `vi.useFakeTimers()`.
-- Deterministic tests only: no real network, no real time, no order dependence. Mock HTTP with
-  `provideHttpClientTesting`.
+- Deterministic tests only: no real network, no real time, no random data without a fixed seed,
+  no order dependence. Mock HTTP with `provideHttpClientTesting`.
 - Run one file while working: `npx ng test --include <path/to/file.spec.ts> --watch=false`.
-  Before finishing: `npm run test:ci` (coverage thresholds in `angular.json`; do not lower them).
+  The main session runs `npm run test:ci` before finishing (coverage thresholds in `angular.json`;
+  do not lower them); subagents run only their own files.
 - A failing test is information: fix the code or ask; never delete or skip a test to go green.
