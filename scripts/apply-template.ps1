@@ -154,6 +154,7 @@ function Add-Lines([string] $file, [string[]] $lines, [string] $comment) {
 
 $ignoreNotes = New-Object System.Collections.Generic.List[string]
 $ignoreNotes.Add((Add-Lines '.gitignore' @('.claude/settings.local.json', 'CLAUDE.local.md') 'Claude Code: personal settings and instructions'))
+$ignoreNotes.Add((Add-Lines '.gitignore' @('graphify-out/') 'Graphify code graph: rebuilt locally (.claude/rules/code-graph.md)'))
 $ignoreNotes.Add((Add-Lines '.prettierignore' @('.claude/', '.mcp.json', 'openspec/') 'Claude Code and OpenSpec: files their own tools write'))
 foreach ($entry in $own.Ignore) { $ignoreNotes.Add((Add-Lines $entry.File $entry.Lines $entry.Comment)) }
 
@@ -186,6 +187,7 @@ foreach ($step in $own.Steps) { $todo.Add($step) }
 $todo.Add('OpenSpec: openspec init --tools claude (in the project root). It keeps openspec/config.yaml: fill in its context.')
 $todo.Add('anvil plugin, if this PC does not have it yet: claude plugin marketplace add modular-forge/anvil-hq, then claude plugin install anvil@anvil-hq.')
 $todo.Add('anvil: run anvil project link in the project root, so the session briefing finds the project. Without it the anvil part of the workflow in CLAUDE.md does nothing.')
+$todo.Add('Code graph, for medium and large projects (small ones can skip it): once per PC uv tool install graphifyy==0.9.129, then graphify update . in the project root. Never graphify install or graphify hook install (they write machine paths into committed files).')
 $todo.Add('Review the result with git status and git diff before committing.')
 
 Write-Host 'Manual steps:' -ForegroundColor Cyan

@@ -20,24 +20,38 @@ in Spanish.
 
 | Template       | For                                                                 | Version |
 | -------------- | ------------------------------------------------------------------- | ------- |
-| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.7.0   |
-| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.2.0   |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.8.0   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.3.0   |
 
 ## Base layer (`templates/base/`)
 
 What every template shares. `apply-template.ps1` copies the chosen template, then each base file
 the template does not have itself: a template overrides a base file by shipping the same path.
 
-| Path                        | What it is                                                                                                                                                                                                                                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.claude/rules/workflow.md` | The forge flow: focus, explore, classify (trivial, small, normal, risky), track, implement, close. No `paths`: loaded at launch                                                                                                                                                                        |
-| `.claude/rules/commits.md`  | Review loop, commit format, pull request and merge. No `paths`: loaded at launch                                                                                                                                                                                                                       |
-| `.claude/rules/security/`   | `dependencies.md` (supply chain) and `ci.md` (GitHub workflows), loaded when Claude touches matching files                                                                                                                                                                                             |
-| `openspec/config.yaml`      | OpenSpec config: proposals open with the user's literal request and add nothing the user did not give; one intention per change; small vertical tasks, test first, each naming its agent; `/opsx:apply` delegates tasks to their agents and stops after two failed attempts (`openspec init` keeps it) |
-| `docs/architecture.md`      | Skeleton of the current structure (overview, structure, data flow, external services, decisions), updated by the last group of a change that alters it                                                                                                                                                 |
+| Path                           | What it is                                                                                                                                                                                                                                                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.claude/rules/workflow.md`    | The forge flow: focus, explore, classify (trivial, small, normal, risky), track, implement, close. No `paths`: loaded at launch                                                                                                                                                                                      |
+| `.claude/rules/commits.md`     | Review loop, commit format, pull request and merge. No `paths`: loaded at launch                                                                                                                                                                                                                                     |
+| `.claude/rules/security/`      | `dependencies.md` (supply chain) and `ci.md` (GitHub workflows), loaded when Claude touches matching files                                                                                                                                                                                                           |
+| `.claude/rules/code-graph.md`  | How Claude reads the Graphify code graph (`graphify-out/`): before searching, `affected` before changing or reviewing, `graphify update .` after each task in the main session only, never semantic extraction, installers or the hosted MCP. No `paths`: loaded at launch, inert until the project builds its graph |
+| `.claude/hooks/code-graph.mjs` | SessionStart hook: `graphify update .` (incremental, AST only) when the project has a graph; says so if `graphify` is missing or fails, never blocks                                                                                                                                                                 |
+| `openspec/config.yaml`         | OpenSpec config: proposals open with the user's literal request and add nothing the user did not give; one intention per change; small vertical tasks, test first, each naming its agent; `/opsx:apply` delegates tasks to their agents and stops after two failed attempts (`openspec init` keeps it)               |
+| `docs/architecture.md`         | Skeleton of the current structure (overview, structure, data flow, external services, decisions), updated by the last group of a change that alters it                                                                                                                                                               |
 
 `settings.json` is not shared: Claude Code reads a single project settings file, so each template
-keeps its own copy of the common permissions.
+keeps its own copy of the common permissions, including the Graphify read commands, the
+SessionStart hook and `GRAPHIFY_BACKEND=none`.
+
+**Code graph.** [Graphify](https://github.com/Graphify-Labs/graphify) turns the source files into
+a graph (imports, calls, decorators, tests) that Claude queries before it greps: worth it in
+medium and large projects, optional in small ones (without `graphify-out/graph.json` the rule and
+the hook do nothing). It parses `.ts`, `.js`, `.json`, `.yaml`, `.ps1` and `.sh` locally with
+tree-sitter; HTML templates, styles and Markdown stay out, because Graphify only reads them
+through a model. The graph is not committed: Graphify's `post-commit` hook would rewrite it after
+every commit, so the SessionStart hook and the main session after each task keep it current
+instead. Graphify's own installers (`graphify install`, `graphify claude install`,
+`graphify hook install`) are denied: they write absolute paths of the machine into `CLAUDE.md`,
+`.claude/settings.json` and the committed git hooks.
 
 ## What `web-angular` contains
 
@@ -53,6 +67,7 @@ On top of the base layer:
 | `.claude/skills/angular-developer/`   | Official Angular skill (vendored; see "Provenance")                                                                                                                                                                |
 | `.claude/skills/accessibility/`       | WCAG 2.2 accessibility skill (vendored; see "Provenance")                                                                                                                                                          |
 | `.claude/skills/modern-web-guidance/` | Chrome's Modern Web Guidance skill: modern HTML/CSS/JS patterns checked against the Baseline target (vendored, CLI pinned; see "Provenance")                                                                       |
+| `.graphifyignore`                     | Leaves `src/environments/` out of the code graph, as settings deny reading it                                                                                                                                      |
 | `.mcp.json`                           | MCP servers with pinned versions: Angular CLI (`ng mcp`), Playwright and Chrome DevTools                                                                                                                           |
 | `.husky/pre-commit`                   | gitleaks on what is about to be committed; cancels the commit if it finds a secret                                                                                                                                 |
 | `.husky/pre-push`                     | Refuses pushes to `main`, then `npm run check`; cancels the push if either fails                                                                                                                                   |
@@ -130,7 +145,8 @@ repository (`git clone`, `npm link`); publishing one to npm needs a build step f
 ## Apply a template to a project
 
 Requirements on the PC: Git for Windows, the project's Node version, `gitleaks` on the `PATH` and,
-for plugins, OpenSpec and the workflow, Claude Code, `openspec` and `anvil`.
+for plugins, OpenSpec and the workflow, Claude Code, `openspec` and `anvil`. For the code graph in
+medium and large projects, Graphify (Python, installed through `uv`).
 
 ```powershell
 cd C:\Git\<project>
@@ -150,9 +166,9 @@ The script:
   where the project does not have them yet (never overwrites), and lists the ones that were
   already there;
 - writes `.claude/template.json` with the template name and the harness commit;
-- appends, if missing, `.claude/settings.local.json` and `CLAUDE.local.md` to `.gitignore`, and
-  `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and OpenSpec write those
-  files in their own format), plus, for `web-angular`, `.playwright-mcp/` and `.impeccable/` to
+- appends, if missing, `.claude/settings.local.json`, `CLAUDE.local.md` and `graphify-out/` to
+  `.gitignore`, and `.claude/`, `.mcp.json` and `openspec/` to `.prettierignore` (Claude Code and
+  OpenSpec write those files in their own format), plus, for `web-angular`, `.playwright-mcp/` and `.impeccable/` to
   both (output of browser and design tools, which would break `format:check`);
 - lists what is left to do by hand for that template.
 
@@ -194,7 +210,15 @@ For both:
    ```powershell
    gh api -X PATCH repos/<owner>/<repo> -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY -F delete_branch_on_merge=true
    ```
-6. `npm run check`, review `git status` and `git diff`, commit and open the PR.
+6. Code graph, for medium and large projects (small ones can skip it). Once per PC, then in the
+   project root:
+   ```powershell
+   uv tool install graphifyy==0.9.129   # the package name has two y; uv brings a Python 3.11-3.14
+   graphify update .                    # first build: AST only, no model, no network
+   ```
+   From then on the SessionStart hook and Claude keep it current. Never run Graphify's installers
+   in the project (`graphify install`, `graphify claude install`, `graphify hook install`).
+7. `npm run check`, review `git status` and `git diff`, commit and open the PR.
 
 ## Bring template improvements into a project
 
@@ -227,6 +251,11 @@ content (domain, structure, decisions) stays in that project.
   `--skill-version` matches the CLI. Its telemetry (it sends every search query to Google) is off
   through `"env": { "DISABLE_TELEMETRY": "1" }` in `settings.json`. The Google plugin is not used:
   it only adds auto-updates.
+- **Graphify** is pinned to 0.9.129 in the setup step and `apply-template.ps1`; review it with the
+  rest each month (PyPI `graphifyy`, at least 7 days old). Check that the commands in
+  `.claude/rules/code-graph.md` and the `graphify` rules in `settings.json` still exist, and that
+  `update` still makes no model calls. The open-source CLI sends no telemetry; the hosted MCP
+  server (`api.graphify.com`) and semantic extraction are not used.
 - **Chrome DevTools MCP sends nothing to Google:** it runs with `--no-usage-statistics` (usage
   statistics) and `--no-performance-crux` (otherwise performance traces send the page URLs to the
   CrUX API for field data, which a local dev server does not have anyway).
@@ -258,6 +287,7 @@ before opening a pull request.
 | `skills/angular-developer`   | [`angular/skills`](https://github.com/angular/skills), commit `cc8825d628a800d87cab7d7c7971f9d7f5d5c259` (2026-12-01), unchanged                               | MIT (Google LLC), `LICENSE` from `angular/angular` included |
 | `skills/accessibility`       | [`addyosmani/web-quality-skills`](https://github.com/addyosmani/web-quality-skills), commit `afa8da942115f2961fdbfa80807ea0b232ff6c00` (2026-08-24), unchanged | MIT (Addy Osmani), `LICENSE` included                       |
 | `skills/modern-web-guidance` | npm package [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) 1.0.3 (2026-11-30), `SKILL.md` only, `@latest` replaced with `@1.0.3` | Apache-2.0 (Google), `LICENSE` included; guides CC-BY 4.0   |
+| `rules/code-graph.md`        | Own, its Read section adapted from Graphify's `always_on/claude-md.md` ([`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify) 0.9.129)         | Apache-2.0 (the adapted text)                               |
 | `hooks/lint.mjs`             | Own (derived from an earlier project's lint hook)                                                                                                              | —                                                           |
 | `node-tooling` base and CI   | Own (derived from an earlier dependency-free tool)                                                                                                             | —                                                           |
 | Agents                       | Own (structure started from `davila7/claude-code-templates`)                                                                                                   | —                                                           |

@@ -1,0 +1,4 @@
+# Graphify: paths left out of the code graph (gitignore syntax). Graphify already skips
+# .gitignore entries, node_modules, dist, .angular, coverage, lock files and secret-looking files.
+# Settings deny reading src/environments/: the graph must not expose it either.
+src/environments/

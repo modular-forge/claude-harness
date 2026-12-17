@@ -32,6 +32,8 @@ git diff                      # not committed yet
 npm run check                 # format, types, tests
 ```
 
+With a code graph (`graphify-out/graph.json`), run `graphify affected "<file or symbol>"` on
+what the change touches, to find callers and importers outside the diff that it can break.
 Read every changed file in full, not only the diff hunks, and the tests that cover them.
 
 ## Checklist
@@ -50,6 +52,7 @@ Read every changed file in full, not only the diff hunks, and the tests that cov
 - **Compatibility:** APIs available in the Node version of `engines`; behaviour on Linux and
   Windows.
 - **Tests:** new logic has tests; no skipped or weakened tests; no real network or home folder.
+- **Reach:** callers, importers and tests outside the diff still hold (`graphify affected`).
 - **Scope:** unrelated changes, debug leftovers, commented-out code, TODOs.
 
 ## Output (use exactly this format)

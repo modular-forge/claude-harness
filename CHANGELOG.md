@@ -1,5 +1,31 @@
 # Changelog
 
+## web-angular 1.8.0 and node-tooling 1.3.0 (2026-12-17)
+
+Code graph with [Graphify](https://github.com/Graphify-Labs/graphify) 0.9.129, for medium and
+large projects; optional, inert until a project builds its graph.
+
+- Base layer: `.claude/rules/code-graph.md` (loaded at launch) tells Claude to query the graph
+  before searching (`def`, `callers`, `importers`, `query`, `path`, `explain`), to check
+  `graphify affected` before changing a file or symbol, and to run `graphify update .` after each
+  task in the main session only. `workflow.md` points to it from the Explore step.
+- Base layer: `.claude/hooks/code-graph.mjs`, a SessionStart hook that runs `graphify update .`
+  when `graphify-out/graph.json` exists. It reports a missing or failing `graphify` and never
+  blocks.
+- `settings.json` (both): the Graphify read commands and `graphify update .` are allowed,
+  `graphify *install*` is denied, the hook is wired, and `GRAPHIFY_BACKEND=none` keeps files away
+  from any model.
+- `code-reviewer` (both): `graphify affected` on what the change touches, and a "Reach" item in
+  the checklist.
+- `graphify-out/` is ignored by git (node-tooling `.gitignore`, `apply-template.ps1` for every
+  template): it is rebuilt locally. web-angular adds `.graphifyignore` with `src/environments/`.
+- Not used: Graphify's installers (they write absolute machine paths into `CLAUDE.md`,
+  `settings.json` and the committed git hooks), its git hooks (`post-commit` rewrites the graph
+  after every commit), the hosted MCP server and semantic extraction.
+- Projects already set up: bring the new files and the `settings.json` changes with
+  `template-changes.ps1`, add `graphify-out/` to `.gitignore`, then follow the code graph step in
+  the README.
+
 ## web-angular 1.7.0 and node-tooling 1.2.0 (2026-12-17)
 
 - `docs` agent: `haiku`/`low` → `sonnet`/`medium`. It writes `CLAUDE.md` and the `.claude/`

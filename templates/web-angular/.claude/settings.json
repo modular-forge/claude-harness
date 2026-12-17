@@ -2,7 +2,9 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "disableClaudeAiConnectors": true,
   "env": {
-    "DISABLE_TELEMETRY": "1"
+    "DISABLE_TELEMETRY": "1",
+    "GRAPHIFY_BACKEND": "none",
+    "GRAPHIFY_NO_TIPS": "1"
   },
   "permissions": {
     "allow": [
@@ -45,6 +47,32 @@
       "PowerShell(anvil item status * doing)",
       "PowerShell(anvil item status * blocked *)",
       "PowerShell(anvil step check *)",
+      "Bash(graphify update .)",
+      "Bash(graphify query *)",
+      "Bash(graphify path *)",
+      "Bash(graphify explain *)",
+      "Bash(graphify affected *)",
+      "Bash(graphify def *)",
+      "Bash(graphify callers *)",
+      "Bash(graphify callees *)",
+      "Bash(graphify chain *)",
+      "Bash(graphify importers *)",
+      "Bash(graphify tests *)",
+      "Bash(graphify outline *)",
+      "Bash(graphify section *)",
+      "PowerShell(graphify update .)",
+      "PowerShell(graphify query *)",
+      "PowerShell(graphify path *)",
+      "PowerShell(graphify explain *)",
+      "PowerShell(graphify affected *)",
+      "PowerShell(graphify def *)",
+      "PowerShell(graphify callers *)",
+      "PowerShell(graphify callees *)",
+      "PowerShell(graphify chain *)",
+      "PowerShell(graphify importers *)",
+      "PowerShell(graphify tests *)",
+      "PowerShell(graphify outline *)",
+      "PowerShell(graphify section *)",
       "Bash(git push -u origin HEAD)",
       "Bash(gh pr create *)",
       "Bash(gh pr view *)",
@@ -138,10 +166,24 @@
       "Read(~/.ssh/**)",
       "Read(~/.npmrc)",
       "Read(~/.git-credentials)",
-      "Read(~/.config/gh/**)"
+      "Read(~/.config/gh/**)",
+      "Bash(graphify *install*)",
+      "PowerShell(graphify *install*)"
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/code-graph.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
