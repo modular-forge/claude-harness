@@ -1,6 +1,9 @@
 node_modules/
 coverage/
 
+# Graphify code graph: rebuilt locally (.claude/rules/code-graph.md)
+graphify-out/
+
 # Claude Code: personal settings and instructions
 .claude/settings.local.json
 CLAUDE.local.md

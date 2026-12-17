@@ -18,6 +18,7 @@ Every request goes through these steps:
    off-priority and offer to note it in the inbox and go back to the focus, unless the user
    decides to switch.
 2. **Explore** read-only and resolve doubts before changing anything (`/opsx:explore` if needed).
+   With a code graph, start from it (`.claude/rules/code-graph.md`).
 3. **Classify** and say the level in one line, with the signal that decided it; the user may
    change it. Take the lowest level whose signals all hold:
    - **Trivial:** no change of behaviour (typo, copy, formatting, a dependency bump). Implement

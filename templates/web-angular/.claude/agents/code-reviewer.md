@@ -32,6 +32,8 @@ git diff                      # not committed yet
 npm run check                 # format, lint, styles, dependency rules, unused code
 ```
 
+With a code graph (`graphify-out/graph.json`), run `graphify affected "<file or symbol>"` on
+what the change touches, to find callers and importers outside the diff that it can break.
 Read every changed file in full, not only the diff hunks, and the specs that cover them.
 
 ## Checklist
@@ -52,6 +54,7 @@ Read every changed file in full, not only the diff hunks, and the specs that cov
 - **Performance:** images with dimensions, lazy routes, `@defer` for heavy below-the-fold
   content, component style budgets.
 - **Tests:** new logic has specs; no skipped or weakened tests; thresholds untouched.
+- **Reach:** callers, importers and tests outside the diff still hold (`graphify affected`).
 - **Scope:** unrelated changes, debug leftovers, commented-out code, TODOs.
 
 ## Output (use exactly this format)
