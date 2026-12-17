@@ -1,5 +1,16 @@
 # Changelog
 
+## web-angular 1.7.0 and node-tooling 1.2.0 (2026-12-17)
+
+- `docs` agent: `haiku`/`low` → `sonnet`/`medium`. It writes `CLAUDE.md` and the `.claude/`
+  files that steer every other agent, so it no longer runs on the weakest model. The Agents
+  table in `CLAUDE.md` and the model rule in `docs.md` and the README say so.
+- `pr-review-toolkit` leaves `enabledPlugins`, the README and `apply-template.ps1`: its own
+  `code-reviewer` overlapped the template's, and which one ran depended on how each description
+  read. The template's `code-reviewer` (project rules, `opus`/`high`) is the reviewer. Projects
+  already set up: remove the line from `.claude/settings.json` and uninstall the plugin at project
+  scope.
+
 ## web-angular 1.6.1 and node-tooling 1.1.1 (2026-12-12)
 
 Monthly version review (newest release at least 7 days old).

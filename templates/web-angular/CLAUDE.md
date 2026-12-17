@@ -82,7 +82,8 @@ src/app/
 
 OpenSpec tasks and Small changes pick their agent from this table. Add the project's own agents.
 Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`high`, implementing
-`sonnet`/`medium`, docs `haiku`/`low`. A task may raise them (`openspec/config.yaml`).
+`sonnet`/`medium`, docs too (they write the files that steer every agent). A task may raise them
+(`openspec/config.yaml`).
 
 | Agent           | Model, effort    | Use it for                                                             |
 | --------------- | ---------------- | ---------------------------------------------------------------------- |
@@ -90,7 +91,7 @@ Model and effort follow the agent's purpose: analysis or finding bugs `opus`/`hi
 | `ux-ui`         | `sonnet`, medium | Layout, SCSS, design tokens, responsive and visual checks in a browser |
 | `testing`       | `sonnet`, medium | Unit tests and coverage gaps; can write the spec first                 |
 | `code-reviewer` | `opus`, high     | Read-only review of the current changes before commit, push or PR      |
-| `docs`          | `haiku`, low     | README, CLAUDE.md, `.claude/` files, TSDoc                             |
+| `docs`          | `sonnet`, medium | README, CLAUDE.md, `.claude/` files, TSDoc                             |
 
 ## Project specifics
 

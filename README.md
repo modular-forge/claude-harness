@@ -20,8 +20,8 @@ in Spanish.
 
 | Template       | For                                                                 | Version |
 | -------------- | ------------------------------------------------------------------- | ------- |
-| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.6.1   |
-| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.1.1   |
+| `web-angular`  | Angular websites (standalone, Vitest, prerender)                    | 1.7.0   |
+| `node-tooling` | Dependency-free Node/TypeScript tools (type stripping, `node:test`) | 1.2.0   |
 
 ## Base layer (`templates/base/`)
 
@@ -76,7 +76,7 @@ during `/opsx:apply` the main session hands each task to its agent and reviews t
 in the same working tree (worktrees start from `main`, so they are not used), run only checks
 scoped to their files, and the main session runs the definition of done and the review once per
 group. Each agent sets `model` and `effort` by purpose (analysis or finding bugs on `opus` at
-`high`, implementers on `sonnet` at `medium`, docs on `haiku` at `low`), and a task can raise them
+`high`, implementers and docs on `sonnet` at `medium`), and a task can raise them
 with `(model: …)` or `(effort: …)` after its agent; the main session's model and effort are left
 to the user (`/model`, `/effort`).
 
@@ -175,7 +175,6 @@ For both:
    ```powershell
    claude plugin install typescript-lsp@claude-plugins-official --scope project
    claude plugin install security-guidance@claude-plugins-official --scope project
-   claude plugin install pr-review-toolkit@claude-plugins-official --scope project
    claude plugin install frontend-design@claude-plugins-official --scope project  # web-angular only
    ```
 3. `openspec init --tools claude`. It keeps the template's `openspec/config.yaml`; fill in its
